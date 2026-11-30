@@ -1,0 +1,124 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "prompt": "What does VXLAN stand for?",
+      "options": [
+        "Virtual Extended Local Area Network",
+        "Virtual Extensible Local Area Network",
+        "Virtual External Local Access Network",
+        "Virtual Exchange Layer Area Network"
+      ],
+      "answerIndex": 1,
+      "explanation": "VXLAN stands for Virtual Extensible Local Area Network. It creates Layer 2 overlay networks over a Layer 3 IP network."
+    },
+    {
+      "id": 2,
+      "prompt": "What does GENEVE stand for?",
+      "options": [
+        "Generic Network Virtualization Encapsulation",
+        "General Network Virtual Environment",
+        "Generic Network Virtualization Extension",
+        "Global Network Virtual Encapsulation"
+      ],
+      "answerIndex": 0,
+      "explanation": "GENEVE stands for Generic Network Virtualization Encapsulation, an overlay protocol with an extensible options field."
+    },
+    {
+      "id": 3,
+      "prompt": "What is the primary purpose of hypervisor traffic modes?",
+      "options": [
+        "To manage the processor speed of virtual machines",
+        "To define how virtual machines communicate with networks and other systems",
+        "To increase the physical memory of the host computer",
+        "To install operating systems automatically"
+      ],
+      "answerIndex": 1,
+      "explanation": "Traffic modes define how VMs connect and exchange data with the host, other VMs, and external networks, which sets their connectivity and isolation."
+    },
+    {
+      "id": 4,
+      "prompt": "Which statement best describes Host-Only networking?",
+      "options": [
+        "It places every VM directly on the physical LAN.",
+        "It guarantees that every VM has internet access.",
+        "It translates all VM addresses into public IP addresses.",
+        "It creates a private virtual network for the host and connected VMs."
+      ],
+      "answerIndex": 3,
+      "explanation": "Host-Only creates a private virtual network for the host and its VMs. It provides no physical LAN or internet access by default."
+    },
+    {
+      "id": 5,
+      "prompt": "A VM must access the internet, but other LAN devices should not normally initiate direct connections to it. Which mode best matches this requirement?",
+      "options": [
+        "Host-Only",
+        "NAT",
+        "Bridged",
+        "Disconnected"
+      ],
+      "answerIndex": 1,
+      "explanation": "NAT gives the VM outbound internet access through the host while generally restricting unsolicited incoming connections."
+    },
+    {
+      "id": 6,
+      "prompt": "Which networking mode allows a VM to function as a separate device on the same physical LAN as the host?",
+      "options": [
+        "Host-Only",
+        "NAT",
+        "Internal",
+        "Bridged"
+      ],
+      "answerIndex": 3,
+      "explanation": "Bridged mode connects the VM to the same physical network as the host, so it acts like its own device on the LAN."
+    },
+    {
+      "id": 7,
+      "prompt": "In Bridged mode, how does a VM appear on the network?",
+      "options": [
+        "It shares the host's IP address and hides behind it",
+        "It can only communicate with other VMs on the same host",
+        "It gets its own LAN address, like a separate device",
+        "It has no network access until the host is rebooted"
+      ],
+      "answerIndex": 2,
+      "explanation": "In Bridged mode the VM can get its own IP address from the physical network's DHCP server, like any other LAN device."
+    },
+    {
+      "id": 8,
+      "prompt": "Which problem does VXLAN mainly address in virtualized data centers?",
+      "options": [
+        "It encrypts all traffic between hypervisors.",
+        "It limits the number of VMs allowed on a host.",
+        "It removes the need for physical switches entirely.",
+        "It overcomes the VLAN segment limit and stretches Layer 2 over Layer 3."
+      ],
+      "answerIndex": 3,
+      "explanation": "VLANs offer only 4,094 usable IDs. VXLAN's 24-bit VNI gives about 16.7 million, and it carries Layer 2 networks over a Layer 3 underlay."
+    },
+    {
+      "id": 9,
+      "prompt": "Which statement about SDN is CORRECT?",
+      "options": [
+        "Every switch independently decides all network policies",
+        "SDN decouples the control plane from the data plane",
+        "The controller forwards every packet itself",
+        "SDN requires static CLI configuration on each switch"
+      ],
+      "answerIndex": 1,
+      "explanation": "SDN separates the control plane (a centralized controller with a global view) from the data plane (switches that forward packets based on pushed rules)."
+    },
+    {
+      "id": 10,
+      "prompt": "Which statement is CORRECT?",
+      "options": [
+        "OpenFlow encrypts VXLAN tunnels",
+        "Open vSwitch is a hardware-only switch",
+        "VXLAN encapsulates an inner Ethernet frame inside an outer UDP/IP packet",
+        "Micro-segmentation allows all traffic between workloads by default"
+      ],
+      "answerIndex": 2,
+      "explanation": "VXLAN wraps the inner Ethernet frame in an outer UDP/IP packet (UDP port 4789). OpenFlow manages flow tables, OVS is a software switch, and micro-segmentation restricts east-west traffic."
+    }
+  ]
+}

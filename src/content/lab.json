@@ -1,0 +1,80 @@
+{
+  "title": "Software-Defined Networking (SDN) Technical Lab Guide",
+  "objectives": [
+    "Create and configure a programmable virtual switch using Open vSwitch (OVS).",
+    "Establish a VXLAN tunnel interface with a Virtual Network Identifier (VNI) to demonstrate network overlay configuration.",
+    "Inspect VXLAN encapsulation: UDP port 4789 (the IANA-assigned standard destination port for VXLAN), outer IP headers, and inner Ethernet frames.",
+    "Apply OpenFlow rules to block specific east-west traffic between workloads (micro-segmentation).",
+    "Demonstrate how SDN enables flexible configuration, traffic management, and security policy enforcement through software."
+  ],
+  "prep": [
+    {
+      "id": 1,
+      "text": "Open vSwitch installed. Make sure ovs-vsctl and ovs-ofctl are available on your Linux VM or machine.",
+      "commands": [
+        "sudo apt update && sudo apt install openvswitch-switch -y"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "Optional: generate a sample VXLAN .pcap so Wireshark has packets to show. Run this before recording.",
+      "commands": [
+        "# 1. Create a temporary bridge and VXLAN port pointing to localhost\nsudo ovs-vsctl add-br br-test\nsudo ovs-vsctl add-port br-test vxlan-test -- set interface vxlan-test type=vxlan options:remote_ip=127.0.0.1 options:key=100\nsudo ip link set br-test up\nsudo ip addr add 10.0.0.1/24 dev br-test",
+        "# 2. Capture 5 VXLAN packets on the loopback interface\nsudo tcpdump -i lo udp port 4789 -c 5 -w vxlan_demo.pcap &",
+        "# 3. Trigger traffic so OVS encapsulates and sends packets over VXLAN\nping -c 5 10.0.0.2",
+        "# 4. Clean up the test bridge\nsudo ovs-vsctl del-br br-test"
+      ],
+      "notes": [
+        "The ping will show 100% packet loss. This is expected: nothing answers at 10.0.0.2. We only need the encapsulated attempt captured on lo.",
+        "Once done, open vxlan_demo.pcap in Wireshark, apply the filter udp.port == 4789, and keep the window open before recording."
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": 1,
+      "title": "Step 1: Create an Open vSwitch (OVS) Bridge",
+      "description": "Using ovs-vsctl add-br, create a virtual switch named br-sdn. Then attach a VXLAN tunnel port to it with a VNI key of 100. Running ovs-vsctl show confirms the programmable virtual switch and overlay port are active.",
+      "commands": [
+        "sudo ovs-vsctl add-br br-sdn",
+        "sudo ovs-vsctl add-port br-sdn vxlan0 -- set interface vxlan0 type=vxlan options:remote_ip=192.168.1.20 options:key=100",
+        "sudo ovs-vsctl show"
+      ],
+      "notes": [
+        "remote_ip=192.168.1.20 is an EXAMPLE peer only. Nothing is on the other end, and that is fine because this is a configuration demo."
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Step 2: Inspect a VXLAN Header in a Packet Capture",
+      "description": "In Wireshark, open the captured .pcap file and filter with udp.port == 4789. In the packet details pane, expand the Virtual eXtensible Local Area Network layer. You will see the outer IP and UDP headers used by the physical underlay, followed by the VXLAN header carrying the Virtual Network Identifier, which encapsulates the inner Ethernet frame.",
+      "textOnly": true,
+      "layers": [
+        "Ethernet",
+        "Outer IP",
+        "UDP (port 4789)",
+        "VXLAN (VNI)",
+        "Inner Ethernet"
+      ],
+      "commands": [],
+      "notes": [
+        "Display filter: udp.port == 4789",
+        "Leave Wireshark open in the background before starting your screen recording."
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Step 3: Apply a Distributed Micro-Segmentation Rule",
+      "description": "Back in the terminal, apply a micro-segmentation firewall rule using OpenFlow (ovs-ofctl add-flow). This pushes a programmable rule directly to the switch that drops east-west IP traffic from workload 10.0.0.1 to 10.0.0.2. Dumping the flows before and after confirms the drop action is active at the virtual switch.",
+      "commands": [
+        "sudo ovs-ofctl dump-flows br-sdn",
+        "sudo ovs-ofctl add-flow br-sdn \"priority=100,ip,nw_src=10.0.0.1,nw_dst=10.0.0.2,actions=drop\"",
+        "sudo ovs-ofctl dump-flows br-sdn",
+        "# Cleanup when finished\nsudo ovs-vsctl del-br br-sdn"
+      ],
+      "notes": [
+        "This rule matches IP traffic only, so it does not block ARP."
+      ]
+    }
+  ]
+}

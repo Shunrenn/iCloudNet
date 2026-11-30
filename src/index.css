@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-size: clamp(15px, 0.55vw + 8px, 22px);
+    background-color: #0A0818;
+    color-scheme: dark;
+  }
+  body {
+    background-color: #0A0818;
+    color: #F1F3FA;
+    font-family: 'Montserrat', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+}
+
+/* Subtle Network Mesh Pattern Background (~5% opacity, static) */
+.bg-network-mesh {
+  background-color: #0A0818;
+  background-image: radial-gradient(rgba(30, 167, 240, 0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(45, 42, 110, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(45, 42, 110, 0.05) 1px, transparent 1px);
+  background-size: 3rem 3rem, 6rem 6rem, 6rem 6rem;
+}
+
+/* Custom glow and borders */
+.glow-border {
+  border: 1px solid #2D2A6E;
+  box-shadow: 0 0 1rem -0.2rem rgba(30, 167, 240, 0.15);
+}
+
+.glow-border-hover:hover {
+  border-color: #1EA7F0;
+  box-shadow: 0 0 1.5rem -0.1rem rgba(30, 167, 240, 0.3);
+}
+
+/* Page / View transitions (<= 180ms) */
+.page-transition {
+  animation: pageFadeSlideIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pageFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.35rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Hide desktop shortcuts on touch / coarse-pointer devices */
+@media (pointer: coarse) {
+  .hide-on-touch {
+    display: none !important;
+  }
+}
+
+/* Dedicated Print Stylesheet: Landscape full-page certificate without chrome */
+@media print {
+  @page {
+    size: landscape;
+    margin: 0;
+  }
+  body {
+    background: #0A0818 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  /* Hide all app navigation, headers, footers and input controls */
+  aside,
+  header,
+  nav,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+  div[class*="lg:pl-"] {
+    padding-left: 0 !important;
+  }
+  /* Certificate canvas fills print area in landscape ratio */
+  canvas {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    object-fit: contain !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    z-index: 999999 !important;
+    background: #0A0818 !important;
+  }
+}
