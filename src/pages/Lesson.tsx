@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Award, Info, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Award, Info, ChevronLeft, ChevronRight, Check, Lock } from 'lucide-react';
 import lessonContent from '../content/lesson.json';
 import { updateProgress } from '../utils/storage';
 import { STORAGE_EVENTS } from '../utils/storageKeys';
 import { getProgress } from '../utils/progress';
+import { isQuizUnlocked } from '../utils/constants';
 import { Block } from '../types';
 import { getWidgetRegistration } from '../components/widgets/registry';
 import { APP_NAME } from '../config/brand';
@@ -321,15 +322,17 @@ export const Lesson: React.FC = () => {
     }
   }, [currentSectionId, navigate]);
 
+  const quizUnlocked = isQuizUnlocked(prog);
+
   const handleNext = useCallback(() => {
     if (currentSectionId < totalSections) {
       navigate(`/lesson/${currentSectionId + 1}`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
+    } else if (quizUnlocked) {
       navigate('/quiz');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [currentSectionId, totalSections, navigate]);
+  }, [currentSectionId, totalSections, quizUnlocked, navigate]);
 
   // Keyboard navigation: Left/Right arrow keys (ignore in input/textarea/select)
   // Arrow keys strictly navigate, never mark as completed
@@ -718,15 +721,38 @@ export const Lesson: React.FC = () => {
             <span className="sm:hidden">Previous</span>
           </button>
 
-          {/* Right: ONE button, "Next Section" (always enabled). On last section: "Take the Quiz" */}
+          {/* Right: ONE button, "Next Section". On last section: "Take the Quiz" (locked until all sections done) */}
           {currentSectionId === totalSections ? (
             <button
               onClick={handleNext}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-gradient-to-r from-purple-600 to-cyberBlue hover:opacity-95 text-white border border-cyberBlue/50 shadow-glow-lg transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue"
+              disabled={!quizUnlocked}
+              aria-disabled={!quizUnlocked}
+              title={
+                quizUnlocked
+                  ? 'Start the Quiz Challenge'
+                  : `Complete all ${totalSections} sections to unlock the Quiz Challenge`
+              }
+              className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue ${
+                quizUnlocked
+                  ? 'bg-gradient-to-r from-purple-600 to-cyberBlue hover:opacity-95 text-white border border-cyberBlue/50 shadow-glow-lg active:scale-95'
+                  : 'opacity-50 cursor-not-allowed bg-surfaceRaised text-techGray border border-deepIndigo'
+              }`}
             >
-              <Award className="w-4 h-4" />
-              <span>Take the Quiz</span>
-              <ArrowRight className="w-4 h-4 ml-0.5" />
+              {quizUnlocked ? (
+                <>
+                  <Award className="w-4 h-4" />
+                  <span>Take the Quiz</span>
+                  <ArrowRight className="w-4 h-4 ml-0.5" />
+                </>
+              ) : (
+                <>
+                  <Lock className="w-4 h-4" />
+                  <span className="hidden sm:inline">
+                    Complete all {totalSections} sections for Quiz
+                  </span>
+                  <span className="sm:hidden">Quiz Locked</span>
+                </>
+              )}
             </button>
           ) : (
             <button

@@ -13,6 +13,8 @@ import {
   X,
   HelpCircle,
   ChevronDown,
+  Lock,
+  Terminal,
 } from 'lucide-react';
 import lessonContent from '../content/lesson.json';
 import quizContent from '../content/quiz.json';
@@ -25,6 +27,12 @@ import {
   saveQuizState,
 } from '../utils/storage';
 import { STORAGE_EVENTS } from '../utils/storageKeys';
+import {
+  isQuizUnlocked,
+  isLabUnlocked,
+  LAB_UNLOCK_SCORE,
+  TOTAL_LESSONS,
+} from '../utils/constants';
 import { QuizQuestion, QuizState, QuizAttempt, QuizLastResult } from '../types';
 import { ProgressRing } from '../components/ProgressRing';
 import { APP_NAME } from '../config/brand';
@@ -59,6 +67,7 @@ export const Quiz: React.FC = () => {
   const initialIndex = hasAttempt ? initialQuizState.attempt!.index : 0;
   const initialSelected = hasAttempt ? initialAnswers[initialIndex] : null;
 
+  const [prog, setProg] = useState(initialProg);
   const [quizState, setQuizState] = useState<QuizState>(initialQuizState);
   const [currentIndex, setCurrentIndex] = useState<number>(initialIndex);
   const [answers, setAnswers] = useState<(number | null)[]>(initialAnswers);
@@ -114,16 +123,20 @@ export const Quiz: React.FC = () => {
   // Listen for storage / quiz state changes
   useEffect(() => {
     const handleStorageChange = () => {
-      const latest = getQuizState();
-      setQuizState(latest);
+      setProg(getProgress());
+      setQuizState(getQuizState());
     };
     window.addEventListener('storage', handleStorageChange);
+    window.addEventListener(STORAGE_EVENTS.PROGRESS_CHANGED, handleStorageChange);
     window.addEventListener(STORAGE_EVENTS.QUIZ_STATE_CHANGED, handleStorageChange);
     return () => {
       window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener(STORAGE_EVENTS.PROGRESS_CHANGED, handleStorageChange);
       window.removeEventListener(STORAGE_EVENTS.QUIZ_STATE_CHANGED, handleStorageChange);
     };
   }, []);
+
+  const quizUnlocked = isQuizUnlocked(prog);
 
   const handleDismissGuide = () => {
     setQuizGuideSeen(true);
@@ -140,7 +153,7 @@ export const Quiz: React.FC = () => {
 
   // Focus trap and Escape listener for guide modal
   useEffect(() => {
-    if (!showGuide) return;
+    if (!quizUnlocked || !showGuide) return;
 
     const timer = setTimeout(() => {
       startQuizBtnRef.current?.focus();
@@ -181,7 +194,7 @@ export const Quiz: React.FC = () => {
       clearTimeout(timer);
       window.removeEventListener('keydown', handleModalKeyDown);
     };
-  }, [showGuide]);
+  }, [quizUnlocked, showGuide]);
 
   const currentQuestion = questions[currentIndex];
   const isAnswered = selectedOption !== null;
@@ -337,6 +350,7 @@ export const Quiz: React.FC = () => {
   // Keyboard shortcut listener: A-D or 1-4 selects options, Enter goes to next
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!quizUnlocked) return;
       if (showGuide) return; // Shortcuts disabled while modal is open
       if (isFinished) return; // Shortcuts disabled on results / review screen
 
@@ -364,7 +378,7 @@ export const Quiz: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentIndex, isAnswered, score, showGuide, isFinished, answers]);
+  }, [quizUnlocked, currentIndex, isAnswered, score, showGuide, isFinished, answers]);
 
   const answeredCount = answers.filter((a) => a !== null).length;
   const answeredPercent = Math.round((answeredCount / totalQuestions) * 100);
@@ -399,6 +413,78 @@ export const Quiz: React.FC = () => {
   };
 
   const optionLetters = ['A', 'B', 'C', 'D'];
+
+  // LOCKED STATE: Course Syllabus must be completed before taking the quiz
+  if (!quizUnlocked) {
+    const firstIncompleteSection =
+      lessonContent.sections.find((s) => !prog.lessonDone.includes(s.id))?.id ??
+      prog.lastSection ??
+      1;
+
+    return (
+      <div className="w-full max-w-3xl mx-auto py-6 sm:py-10 space-y-6">
+        <div className="p-6 sm:p-10 rounded-3xl bg-surface border border-deepIndigo shadow-card space-y-6">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-midnight/80 border border-deepIndigo flex items-center justify-center text-techGray shrink-0 shadow-inner">
+              <Lock className="w-7 h-7 text-techGray" />
+            </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-techGray block">
+                Quiz Challenge Locked
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                Complete the Course Syllabus First
+              </h1>
+            </div>
+          </div>
+
+          <p className="text-techGray text-sm sm:text-base leading-relaxed">
+            Finish all {TOTAL_LESSONS} sections of the Course Syllabus to unlock the Quiz Challenge.
+          </p>
+
+          <div className="pt-5 border-t border-deepIndigo/80 space-y-3.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-techGray block">
+              Required Prerequisite
+            </span>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 rounded-2xl bg-midnight/70 border border-deepIndigo gap-3">
+              <div className="flex items-start gap-3.5">
+                <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-white">Course Syllabus</span>
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-md border bg-rose-500/15 text-rose-300 border-rose-500/30">
+                      Not done
+                    </span>
+                  </div>
+                  <span className="text-xs text-techGray mt-0.5 block">
+                    Completed {prog.lessonCount} of {TOTAL_LESSONS} sections
+                  </span>
+                </div>
+              </div>
+              <Link
+                to={`/lesson/${firstIncompleteSection}`}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-cyberBlue bg-surfaceRaised hover:bg-surfaceRaised/80 border border-deepIndigo hover:border-cyberBlue/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue self-start sm:self-auto"
+              >
+                <span>Go to Lesson</span>
+                <span>→</span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="pt-2 flex items-center justify-between">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-xs text-techGray hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue rounded"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Dashboard</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // 6) READ-ONLY REVIEW STATE for a single question
   if (isFinished && reviewQuestionIndex !== null) {
@@ -720,6 +806,16 @@ export const Quiz: React.FC = () => {
                     <span>Retake Quiz</span>
                   </button>
 
+                  {isLabUnlocked(finalProgress) && (
+                    <Link
+                      to="/lab"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-sm border border-emerald-500/40 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue"
+                    >
+                      <Terminal className="w-4 h-4" />
+                      <span>Go to Lab Guide</span>
+                    </Link>
+                  )}
+
                   <Link
                     to="/"
                     className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-surfaceRaised hover:bg-surfaceRaised/80 text-white font-bold text-sm border border-deepIndigo hover:border-cyberBlue/40 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue"
@@ -736,7 +832,12 @@ export const Quiz: React.FC = () => {
                   </Link>
                 </div>
 
-                <p className="text-xs text-techGray pl-1 font-medium">Your best score is kept.</p>
+                <p className="text-xs text-techGray pl-1 font-medium">
+                  Your best score is kept.
+                  {bestScore < LAB_UNLOCK_SCORE
+                    ? ` Score at least ${LAB_UNLOCK_SCORE}/${totalQuestions} to unlock the Lab Guide.`
+                    : ' Lab Guide unlocked!'}
+                </p>
               </div>
             </div>
           </div>

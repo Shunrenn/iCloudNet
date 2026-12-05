@@ -25,9 +25,17 @@ import {
   FileText,
 } from 'lucide-react';
 import labData from '../content/lab.json';
+import lessonContent from '../content/lesson.json';
 import { getProgress } from '../utils/progress';
 import { updateProgress } from '../utils/storage';
 import { STORAGE_EVENTS } from '../utils/storageKeys';
+import {
+  isQuizUnlocked,
+  isLabUnlocked,
+  LAB_UNLOCK_SCORE,
+  TOTAL_LESSONS,
+  TOTAL_QUIZ_QUESTIONS,
+} from '../utils/constants';
 import { APP_NAME } from '../config/brand';
 import { LabContent, LabStepItem, LabPrepItem, LabTarget } from '../types';
 import { CodeBlock } from '../components/CodeBlock';
@@ -148,6 +156,138 @@ export const Lab: React.FC = () => {
   const labDone = progress.labDone;
   const completedStepsCount = labDone.length;
   const progressPercent = totalSteps > 0 ? Math.round((completedStepsCount / totalSteps) * 100) : 0;
+
+  const lessonsCompleted = isQuizUnlocked(progress);
+  const quizPassedForLab = progress.quizBest !== null && progress.quizBest >= LAB_UNLOCK_SCORE;
+  const labUnlocked = isLabUnlocked(progress);
+
+  if (!labUnlocked) {
+    const firstIncompleteSection =
+      lessonContent.sections.find((s) => !progress.lessonDone.includes(s.id))?.id ??
+      progress.lastSection ??
+      1;
+
+    return (
+      <div className="w-full max-w-3xl mx-auto py-6 sm:py-10 space-y-6">
+        <div className="p-6 sm:p-10 rounded-3xl bg-surface border border-deepIndigo shadow-card space-y-6">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-midnight/80 border border-deepIndigo flex items-center justify-center text-techGray shrink-0 shadow-inner">
+              <Lock className="w-7 h-7 text-techGray" />
+            </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-techGray block">
+                Lab Activity Locked
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                Pass the Quiz Challenge First
+              </h1>
+            </div>
+          </div>
+
+          <p className="text-techGray text-sm sm:text-base leading-relaxed">
+            Complete the Course Syllabus and score at least {LAB_UNLOCK_SCORE}/{TOTAL_QUIZ_QUESTIONS} on the Quiz Challenge to unlock the Lab Guide.
+          </p>
+
+          <div className="pt-5 border-t border-deepIndigo/80 space-y-3.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-techGray block">
+              Required Prerequisites
+            </span>
+
+            {/* 1. Course Syllabus */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 rounded-2xl bg-midnight/70 border border-deepIndigo gap-3">
+              <div className="flex items-start gap-3.5">
+                {lessonsCompleted ? (
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                ) : (
+                  <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                )}
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-white">Course Syllabus</span>
+                    <span
+                      className={`text-xs font-bold px-2 py-0.5 rounded-md border ${
+                        lessonsCompleted
+                          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                          : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                      }`}
+                    >
+                      {lessonsCompleted ? 'Done' : 'Not done'}
+                    </span>
+                  </div>
+                  <span className="text-xs text-techGray mt-0.5 block">
+                    Completed {progress.lessonCount} of {TOTAL_LESSONS} sections
+                  </span>
+                </div>
+              </div>
+              <Link
+                to={`/lesson/${firstIncompleteSection}`}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-cyberBlue bg-surfaceRaised hover:bg-surfaceRaised/80 border border-deepIndigo hover:border-cyberBlue/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue self-start sm:self-auto"
+              >
+                <span>Go to Lesson</span>
+                <span>→</span>
+              </Link>
+            </div>
+
+            {/* 2. Quiz Challenge >= 7/10 */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 rounded-2xl bg-midnight/70 border border-deepIndigo gap-3">
+              <div className="flex items-start gap-3.5">
+                {quizPassedForLab ? (
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                ) : (
+                  <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                )}
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-white">Quiz Challenge</span>
+                    <span
+                      className={`text-xs font-bold px-2 py-0.5 rounded-md border ${
+                        quizPassedForLab
+                          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                          : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                      }`}
+                    >
+                      {quizPassedForLab ? 'Done' : 'Not done'}
+                    </span>
+                  </div>
+                  <span className="text-xs text-techGray mt-0.5 block">
+                    Best score:{' '}
+                    {progress.quizBest !== null
+                      ? `${progress.quizBest}/${TOTAL_QUIZ_QUESTIONS}`
+                      : 'not attempted'}
+                    , need at least {LAB_UNLOCK_SCORE}/{TOTAL_QUIZ_QUESTIONS}
+                  </span>
+                </div>
+              </div>
+              {lessonsCompleted ? (
+                <Link
+                  to="/quiz"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-cyberBlue bg-surfaceRaised hover:bg-surfaceRaised/80 border border-deepIndigo hover:border-cyberBlue/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue self-start sm:self-auto"
+                >
+                  <span>Go to Quiz</span>
+                  <span>→</span>
+                </Link>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-techGray bg-midnight border border-deepIndigo/50 opacity-60 self-start sm:self-auto">
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Locked</span>
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="pt-2 flex items-center justify-between">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-xs text-techGray hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue rounded"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Dashboard</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const highestCompletedStep = labDone.length > 0 ? Math.max(...labDone) : 0;
   const upNextStepId = labContent.steps.map((s) => s.id).find((id) => !labDone.includes(id)) ?? null;

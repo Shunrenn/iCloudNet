@@ -8,7 +8,7 @@ import { ApkDownloadButton } from './ApkDownloadButton';
 import { getProgress } from '../utils/progress';
 import { resetProgress, restoreProgressBackup, isQuizGuideSeen, getQuizState, ProgressBackup } from '../utils/storage';
 import { STORAGE_EVENTS } from '../utils/storageKeys';
-import { checkCertificateEligibility } from '../utils/constants';
+import { checkCertificateEligibility, isQuizUnlocked, isLabUnlocked } from '../utils/constants';
 
 export const Sidebar: React.FC = () => {
   const [prog, setProg] = useState(getProgress());
@@ -71,13 +71,15 @@ export const Sidebar: React.FC = () => {
     }
   };
 
+  const quizUnlocked = isQuizUnlocked(prog);
+  const labUnlocked = isLabUnlocked(prog);
   const isCertificateUnlocked = checkCertificateEligibility(prog).eligible;
 
   const navItems = [
     { label: 'Home', to: '/', icon: Home },
     { label: 'Lesson', to: `/lesson/${prog.lastSection || 1}`, icon: BookOpen, matchPrefix: '/lesson' },
-    { label: 'Quiz Challenge', to: '/quiz', icon: HelpCircle, matchPrefix: '/quiz' },
-    { label: 'Lab Guide', to: '/lab', icon: Terminal, matchPrefix: '/lab' },
+    { label: 'Quiz Challenge', to: '/quiz', icon: HelpCircle, matchPrefix: '/quiz', locked: !quizUnlocked },
+    { label: 'Lab Guide', to: '/lab', icon: Terminal, matchPrefix: '/lab', locked: !labUnlocked },
     { label: 'Certificate', to: '/certificate', icon: Award, locked: !isCertificateUnlocked },
   ];
 

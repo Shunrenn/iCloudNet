@@ -17,7 +17,7 @@ import { InstallButton } from './InstallButton';
 import { ApkDownloadButton } from './ApkDownloadButton';
 import { getProgress } from '../utils/progress';
 import { STORAGE_EVENTS } from '../utils/storageKeys';
-import { checkCertificateEligibility } from '../utils/constants';
+import { checkCertificateEligibility, isQuizUnlocked, isLabUnlocked } from '../utils/constants';
 
 export const MobileTopBar: React.FC = () => {
   const [isOnline, setIsOnline] = useState<boolean>(
@@ -121,13 +121,15 @@ export const MobileBottomNav: React.FC = () => {
     };
   }, [location.pathname]);
 
+  const quizUnlocked = isQuizUnlocked(prog);
+  const labUnlocked = isLabUnlocked(prog);
   const isCertificateUnlocked = checkCertificateEligibility(prog).eligible;
 
   const navItems = [
     { label: 'Home', to: '/', icon: Home },
     { label: 'Lesson', to: `/lesson/${prog.lastSection || 1}`, icon: BookOpen, matchPrefix: '/lesson' },
-    { label: 'Quiz', to: '/quiz', icon: HelpCircle, matchPrefix: '/quiz' },
-    { label: 'Lab', to: '/lab', icon: Terminal, matchPrefix: '/lab' },
+    { label: 'Quiz', to: '/quiz', icon: HelpCircle, matchPrefix: '/quiz', locked: !quizUnlocked },
+    { label: 'Lab', to: '/lab', icon: Terminal, matchPrefix: '/lab', locked: !labUnlocked },
     { label: 'Cert', to: '/certificate', icon: Award, locked: !isCertificateUnlocked, matchPrefix: '/certificate' },
   ];
 

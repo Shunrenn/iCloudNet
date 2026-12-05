@@ -3,9 +3,25 @@ import quizContent from '../content/quiz.json';
 import labContent from '../content/lab.json';
 
 export const PASS_SCORE = 6;
+export const LAB_UNLOCK_SCORE = 7;
 export const TOTAL_LESSONS = lessonContent.sections.length;
 export const TOTAL_LAB_STEPS = labContent.steps.length;
 export const TOTAL_QUIZ_QUESTIONS = quizContent.questions.length;
+
+export function isQuizUnlocked(prog: { lessonCount: number }): boolean {
+  return prog.lessonCount >= TOTAL_LESSONS;
+}
+
+export function isLabUnlocked(prog: {
+  lessonCount: number;
+  quizBest: number | null;
+}): boolean {
+  return (
+    isQuizUnlocked(prog) &&
+    prog.quizBest !== null &&
+    prog.quizBest >= LAB_UNLOCK_SCORE
+  );
+}
 
 export interface EligibilityDetails {
   eligible: boolean;

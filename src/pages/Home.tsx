@@ -7,7 +7,13 @@ import { ApkDownloadButton } from '../components/ApkDownloadButton';
 import { getProgress } from '../utils/progress';
 import { getQuizState } from '../utils/storage';
 import { STORAGE_EVENTS } from '../utils/storageKeys';
-import { checkCertificateEligibility, PASS_SCORE } from '../utils/constants';
+import {
+  checkCertificateEligibility,
+  isQuizUnlocked,
+  isLabUnlocked,
+  PASS_SCORE,
+  LAB_UNLOCK_SCORE,
+} from '../utils/constants';
 import { APP_NAME } from '../config/brand';
 import lessonContent from '../content/lesson.json';
 import quizContent from '../content/quiz.json';
@@ -50,10 +56,14 @@ export const Home: React.FC = () => {
   const lessonPercent = Math.round(prog.lessonPct * 100);
   const labPercent = Math.round(prog.labPct * 100);
 
+  const quizUnlocked = isQuizUnlocked(prog);
+  const labUnlocked = isLabUnlocked(prog);
   const eligibility = checkCertificateEligibility(prog);
   const isCertificateUnlocked = eligibility.eligible;
 
-  const quizCtaText = quizState.attempt
+  const quizCtaText = !quizUnlocked
+    ? 'Locked'
+    : quizState.attempt
     ? `Continue quiz (Q${quizState.attempt.index + 1} of ${totalQuizQuestions})`
     : prog.quizCompleted
     ? 'View results'
@@ -156,25 +166,41 @@ export const Home: React.FC = () => {
           </div>
         </Link>
 
-        {/* Card 2: Quiz Challenge (NO percentage bar from score; Status chip + Best score text) */}
+        {/* Card 2: Quiz Challenge (Locked until all lesson sections completed) */}
         <Link
           to="/quiz"
-          className="group relative flex flex-col justify-between p-6 lg:p-8 rounded-3xl bg-surface border border-deepIndigo hover:border-cyberBlue/60 transition-all duration-200 hover:shadow-glow-lg hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue"
+          className={`group relative flex flex-col justify-between p-6 lg:p-8 rounded-3xl border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue ${
+            quizUnlocked
+              ? 'bg-surface border-deepIndigo hover:border-cyberBlue/60 hover:shadow-glow-lg hover:-translate-y-1'
+              : 'bg-surface/50 border-deepIndigo/40 opacity-70 hover:opacity-90'
+          }`}
         >
           <div className="space-y-5">
-            <div className="w-14 h-14 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 group-hover:scale-105 transition-transform shadow-glow">
-              <HelpCircle className="w-7 h-7" />
+            <div
+              className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105 ${
+                quizUnlocked
+                  ? 'bg-purple-500/15 border border-purple-500/30 text-purple-400 shadow-glow'
+                  : 'bg-midnight/80 border border-deepIndigo/60 text-techGray'
+              }`}
+            >
+              {quizUnlocked ? <HelpCircle className="w-7 h-7" /> : <Lock className="w-7 h-7" />}
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white group-hover:text-cyberBlue transition-colors flex items-center justify-between">
+              <h2 className="text-xl font-bold text-white group-hover:text-cyberBlue transition-colors flex items-center justify-between gap-2">
                 <span>Quiz Challenge</span>
-                <span className="text-xs font-bold text-cyberBlue flex items-center gap-1">
+                <span
+                  className={`text-xs font-bold flex items-center gap-1 shrink-0 ${
+                    quizUnlocked ? 'text-cyberBlue' : 'text-techGray'
+                  }`}
+                >
                   <span>{quizCtaText}</span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </span>
               </h2>
               <p className="text-techGray text-sm mt-2 leading-relaxed">
-                {totalQuizQuestions} questions covering packet analysis, the Wireshark interface, packet layers, flags, status codes, and display filters.
+                {quizUnlocked
+                  ? `${totalQuizQuestions} questions covering packet analysis, the Wireshark interface, packet layers, flags, status codes, and display filters.`
+                  : `Complete all ${totalLessons} sections of the Course Syllabus to unlock (${prog.lessonCount}/${totalLessons} done).`}
               </p>
             </div>
           </div>
@@ -184,58 +210,104 @@ export const Home: React.FC = () => {
             <div className="flex items-center gap-2">
               <span
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
-                  prog.quizCompleted
+                  !quizUnlocked
+                    ? 'bg-midnight text-techGray border-deepIndigo/60'
+                    : prog.quizCompleted
                     ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
                     : 'bg-purple-500/15 text-purple-300 border-purple-500/30'
                 }`}
               >
-                <Award className="w-3.5 h-3.5" />
-                <span>{prog.quizCompleted ? 'Completed' : 'Not attempted'}</span>
+                {!quizUnlocked ? (
+                  <>
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>Locked</span>
+                  </>
+                ) : (
+                  <>
+                    <Award className="w-3.5 h-3.5" />
+                    <span>{prog.quizCompleted ? 'Completed' : 'Not attempted'}</span>
+                  </>
+                )}
               </span>
             </div>
 
             <span className="text-xs font-bold text-techGray">
-              {prog.quizCompleted ? `Best score: ${prog.quizBest}/${totalQuizQuestions}` : 'Best score: None'}
+              {!quizUnlocked
+                ? `${prog.lessonCount}/${totalLessons} sections`
+                : prog.quizCompleted
+                ? `Best score: ${prog.quizBest}/${totalQuizQuestions}`
+                : 'Best score: None'}
             </span>
           </div>
         </Link>
 
-        {/* Card 3: Lab Guide */}
+        {/* Card 3: Lab Guide (Locked until Course Syllabus done and Quiz >= 7/10) */}
         <Link
           to="/lab"
-          className="group relative flex flex-col justify-between p-6 lg:p-8 rounded-3xl bg-surface border border-deepIndigo hover:border-cyberBlue/60 transition-all duration-200 hover:shadow-glow-lg hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue"
+          className={`group relative flex flex-col justify-between p-6 lg:p-8 rounded-3xl border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue ${
+            labUnlocked
+              ? 'bg-surface border-deepIndigo hover:border-cyberBlue/60 hover:shadow-glow-lg hover:-translate-y-1'
+              : 'bg-surface/50 border-deepIndigo/40 opacity-70 hover:opacity-90'
+          }`}
         >
           <div className="space-y-5">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform shadow-glow">
-              <Terminal className="w-7 h-7" />
+            <div
+              className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105 ${
+                labUnlocked
+                  ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shadow-glow'
+                  : 'bg-midnight/80 border border-deepIndigo/60 text-techGray'
+              }`}
+            >
+              {labUnlocked ? <Terminal className="w-7 h-7" /> : <Lock className="w-7 h-7" />}
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white group-hover:text-cyberBlue transition-colors flex items-center justify-between">
+              <h2 className="text-xl font-bold text-white group-hover:text-cyberBlue transition-colors flex items-center justify-between gap-2">
                 <span>Lab Guide</span>
-                <ArrowRight className="w-5 h-5 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-cyberBlue" />
+                {labUnlocked ? (
+                  <ArrowRight className="w-5 h-5 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-cyberBlue" />
+                ) : (
+                  <span className="text-xs font-bold text-techGray flex items-center gap-1 shrink-0">
+                    <span>Locked</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </span>
+                )}
               </h2>
               <p className="text-techGray text-sm mt-2 leading-relaxed">
-                {totalLabSteps} hands-on modules to capture HTTP traffic, apply display filters, inspect layers, and reconstruct a TCP stream.
+                {labUnlocked
+                  ? `${totalLabSteps} hands-on modules to capture HTTP traffic, apply display filters, inspect layers, and reconstruct a TCP stream.`
+                  : `Score at least ${LAB_UNLOCK_SCORE}/${totalQuizQuestions} on the Quiz Challenge to unlock.`}
               </p>
             </div>
           </div>
 
-          <div className="pt-6 mt-6 border-t border-deepIndigo/80 space-y-2">
-            <div className="flex items-center justify-between text-xs font-semibold">
-              <span className="text-emerald-400 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4" />
-                {prog.labCount} of {totalLabSteps} steps done
+          {labUnlocked ? (
+            <div className="pt-6 mt-6 border-t border-deepIndigo/80 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span className="text-emerald-400 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4" />
+                  {prog.labCount} of {totalLabSteps} steps done
+                </span>
+                <span className="text-techGray">{labPercent}%</span>
+              </div>
+              {/* Visual Progress Bar */}
+              <div className="w-full h-2 rounded-full bg-midnight/80 overflow-hidden border border-deepIndigo/60">
+                <div
+                  className="h-full bg-gradient-to-r from-emerald-500 to-cyberBlue rounded-full transition-all duration-500"
+                  style={{ width: `${labPercent}%` }}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="pt-6 mt-6 border-t border-deepIndigo/80 flex items-center justify-between">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border bg-midnight text-techGray border-deepIndigo/60">
+                <Lock className="w-3.5 h-3.5" />
+                <span>Locked</span>
               </span>
-              <span className="text-techGray">{labPercent}%</span>
+              <span className="text-xs font-bold text-techGray">
+                Need {LAB_UNLOCK_SCORE}/{totalQuizQuestions} quiz
+              </span>
             </div>
-            {/* Visual Progress Bar */}
-            <div className="w-full h-2 rounded-full bg-midnight/80 overflow-hidden border border-deepIndigo/60">
-              <div
-                className="h-full bg-gradient-to-r from-emerald-500 to-cyberBlue rounded-full transition-all duration-500"
-                style={{ width: `${labPercent}%` }}
-              />
-            </div>
-          </div>
+          )}
         </Link>
 
         {/* Card 4: Certificate of Completion */}
