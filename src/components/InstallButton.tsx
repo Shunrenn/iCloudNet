@@ -7,7 +7,15 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-export const InstallButton: React.FC = () => {
+interface InstallButtonProps {
+  fullWidth?: boolean;
+  compact?: boolean;
+}
+
+export const InstallButton: React.FC<InstallButtonProps> = ({
+  fullWidth = false,
+  compact = false,
+}) => {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState<boolean>(false);
   const [isIOS, setIsIOS] = useState<boolean>(false);
@@ -66,11 +74,18 @@ export const InstallButton: React.FC = () => {
     }
   };
 
+  const widthClass = fullWidth ? 'w-full' : '';
+  const sizeClass = compact ? 'px-3 py-2 text-xs' : 'px-4 py-2.5 text-sm';
+
   // If already installed, hide button or show a subtle installed badge
   if (isInstalled) {
     return (
-      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
-        <CheckCircle className="w-4 h-4" />
+      <div
+        className={`inline-flex items-center justify-center gap-1.5 ${
+          fullWidth ? 'w-full px-3 py-2 rounded-xl' : 'px-3 py-1.5 rounded-full'
+        } bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium`}
+      >
+        <CheckCircle className="w-4 h-4 shrink-0" />
         <span>App Installed</span>
       </div>
     );
@@ -78,10 +93,10 @@ export const InstallButton: React.FC = () => {
 
   // If on iOS or beforeinstallprompt is ready
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className={`flex flex-col ${fullWidth ? 'w-full items-stretch' : 'items-end'} gap-2`}>
       <button
         onClick={handleInstallClick}
-        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm text-white bg-royalBlue hover:bg-blue-600 transition-all duration-200 border border-cyberBlue/40 shadow-glow hover:shadow-glow-lg active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue focus-visible:ring-offset-2 focus-visible:ring-offset-midnight"
+        className={`inline-flex items-center justify-center gap-2 ${sizeClass} ${widthClass} rounded-xl font-semibold text-white bg-royalBlue hover:bg-blue-600 transition-all duration-200 border border-cyberBlue/40 shadow-glow hover:shadow-glow-lg active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue focus-visible:ring-offset-2 focus-visible:ring-offset-midnight`}
         title={`Install ${lessonContent.meta.title} for full offline access`}
       >
         {isIOS ? (

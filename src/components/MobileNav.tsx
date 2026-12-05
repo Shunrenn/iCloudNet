@@ -91,9 +91,7 @@ export const MobileTopBar: React.FC = () => {
             <span className="text-[11px] font-bold uppercase tracking-wider text-cyberBlue block">
               Install as web app (PWA)
             </span>
-            <div className="flex items-start">
-              <InstallButton />
-            </div>
+            <InstallButton fullWidth compact />
           </div>
 
           <div className="pt-2.5 border-t border-deepIndigo/60 space-y-1.5">

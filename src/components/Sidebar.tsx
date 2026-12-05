@@ -169,7 +169,7 @@ export const Sidebar: React.FC = () => {
 
         {/* Install App (PWA) & Download Android App (APK) */}
         <div className="space-y-2.5">
-          <InstallButton />
+          <InstallButton fullWidth compact />
           <ApkDownloadButton fullWidth compact showHelperText />
         </div>
 
