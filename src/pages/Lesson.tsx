@@ -184,7 +184,6 @@ export const Lesson: React.FC = () => {
 
   const isCurrentVisit = visitState.sectionId === currentSectionId;
   const reachedEnd = isCurrentVisit && visitState.reachedEnd;
-  const dwellSeconds = isCurrentVisit ? visitState.dwellSeconds : 0;
   const dwellComplete = isCurrentVisit && visitState.dwellComplete;
   const widgetDone = isCurrentVisit ? visitState.widgetDone : 0;
   const widgetTotal = isCurrentVisit ? visitState.widgetTotal : initialWidgetTotal;
@@ -357,16 +356,13 @@ export const Lesson: React.FC = () => {
   const lessonBarPercent = Math.round((lessonDoneCount / totalSections) * 100);
 
   // Header status badge label
-  const dwellRemaining = Math.max(0, DWELL_SECONDS - dwellSeconds);
   const statusBadgeLabel = isDone
     ? 'Completed'
     : requiredWidgetEntry
     ? widgetComplete
       ? 'In progress - scroll to the end'
       : `In progress - ${widgetDone}/${widgetTotal} ${requiredWidgetEntry.registration.progressUnit}`
-    : reachedEnd
-    ? `In progress - ${dwellRemaining}s`
-    : 'In progress - scroll to the end';
+    : 'In progress';
 
   // Render individual content block
   const renderBlock = (block: Block, index: number) => {
