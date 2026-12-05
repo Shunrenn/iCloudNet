@@ -9,11 +9,12 @@ import { Block } from '../types';
 import { getWidgetRegistration } from '../components/widgets/registry';
 import { APP_NAME } from '../config/brand';
 
-const DWELL_SECONDS = 20;
+const DWELL_SECONDS = 10;
 
 interface VisitState {
   sectionId: number;
   reachedEnd: boolean;
+  dwellSeconds: number;
   dwellComplete: boolean;
   widgetDone: number;
   widgetTotal: number;
@@ -59,6 +60,7 @@ export const Lesson: React.FC = () => {
   const [visitState, setVisitState] = useState<VisitState>(() => ({
     sectionId: currentSectionId,
     reachedEnd: false,
+    dwellSeconds: 0,
     dwellComplete: false,
     widgetDone: 0,
     widgetTotal: initialWidgetTotal,
@@ -70,6 +72,7 @@ export const Lesson: React.FC = () => {
     setVisitState({
       sectionId: currentSectionId,
       reachedEnd: false,
+      dwellSeconds: 0,
       dwellComplete: false,
       widgetDone: 0,
       widgetTotal: initialWidgetTotal,
@@ -134,6 +137,7 @@ export const Lesson: React.FC = () => {
           return {
             sectionId: currentSectionId,
             reachedEnd: true,
+            dwellSeconds: 0,
             dwellComplete: false,
             widgetDone: 0,
             widgetTotal: initialWidgetTotal,
@@ -178,28 +182,36 @@ export const Lesson: React.FC = () => {
     };
   }, [currentSectionId, isDone, initialWidgetTotal]);
 
-  // 20-second visible dwell timer for sections without an implemented requiredInteraction widget
-  useEffect(() => {
-    if (isDone || requiredWidgetEntry) return;
+  const isCurrentVisit = visitState.sectionId === currentSectionId;
+  const reachedEnd = isCurrentVisit && visitState.reachedEnd;
+  const dwellSeconds = isCurrentVisit ? visitState.dwellSeconds : 0;
+  const dwellComplete = isCurrentVisit && visitState.dwellComplete;
+  const widgetDone = isCurrentVisit ? visitState.widgetDone : 0;
+  const widgetTotal = isCurrentVisit ? visitState.widgetTotal : initialWidgetTotal;
+  const widgetComplete = isCurrentVisit && visitState.widgetComplete;
 
-    let elapsedSeconds = 0;
+  // 10-second visible dwell timer that starts once the learner reaches the end of the page
+  // (for sections without an implemented requiredInteraction widget)
+  useEffect(() => {
+    if (isDone || requiredWidgetEntry || !reachedEnd || dwellComplete) return;
+
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
-        elapsedSeconds += 1;
-        if (elapsedSeconds >= DWELL_SECONDS) {
-          setVisitState(prev => {
-            if (prev.sectionId !== currentSectionId || prev.dwellComplete) return prev;
-            return { ...prev, dwellComplete: true };
-          });
-          window.clearInterval(intervalId);
-        }
+        setVisitState(prev => {
+          if (prev.sectionId !== currentSectionId || prev.dwellComplete) return prev;
+          const nextSeconds = prev.dwellSeconds + 1;
+          if (nextSeconds >= DWELL_SECONDS) {
+            return { ...prev, dwellSeconds: DWELL_SECONDS, dwellComplete: true };
+          }
+          return { ...prev, dwellSeconds: nextSeconds };
+        });
       }
     }, 1000);
 
     return () => {
       window.clearInterval(intervalId);
     };
-  }, [currentSectionId, isDone, requiredWidgetEntry]);
+  }, [currentSectionId, isDone, requiredWidgetEntry, reachedEnd, dwellComplete]);
 
   // Widget progress callback (latched per visit)
   const handleWidgetProgress = useCallback(
@@ -211,6 +223,7 @@ export const Lesson: React.FC = () => {
             : {
                 sectionId: currentSectionId,
                 reachedEnd: false,
+                dwellSeconds: 0,
                 dwellComplete: false,
                 widgetDone: 0,
                 widgetTotal: total,
@@ -243,13 +256,7 @@ export const Lesson: React.FC = () => {
 
   // Generic section completion rule:
   // - (reachedEnd AND widgetComplete) if section has an implemented widget with requiredInteraction
-  // - otherwise (reachedEnd AND 20s dwell)
-  const isCurrentVisit = visitState.sectionId === currentSectionId;
-  const reachedEnd = isCurrentVisit && visitState.reachedEnd;
-  const dwellComplete = isCurrentVisit && visitState.dwellComplete;
-  const widgetDone = isCurrentVisit ? visitState.widgetDone : 0;
-  const widgetTotal = isCurrentVisit ? visitState.widgetTotal : initialWidgetTotal;
-  const widgetComplete = isCurrentVisit && visitState.widgetComplete;
+  // - otherwise (reachedEnd, then 10s visible dwell)
 
   useEffect(() => {
     if (isDone || !isCurrentVisit) return;
@@ -350,13 +357,16 @@ export const Lesson: React.FC = () => {
   const lessonBarPercent = Math.round((lessonDoneCount / totalSections) * 100);
 
   // Header status badge label
+  const dwellRemaining = Math.max(0, DWELL_SECONDS - dwellSeconds);
   const statusBadgeLabel = isDone
     ? 'Completed'
     : requiredWidgetEntry
     ? widgetComplete
       ? 'In progress - scroll to the end'
       : `In progress - ${widgetDone}/${widgetTotal} ${requiredWidgetEntry.registration.progressUnit}`
-    : 'In progress';
+    : reachedEnd
+    ? `In progress - ${dwellRemaining}s`
+    : 'In progress - scroll to the end';
 
   // Render individual content block
   const renderBlock = (block: Block, index: number) => {
