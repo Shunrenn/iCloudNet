@@ -14,6 +14,7 @@ import {
   HelpCircle,
   ChevronDown,
 } from 'lucide-react';
+import lessonContent from '../content/lesson.json';
 import quizContent from '../content/quiz.json';
 import { getProgress } from '../utils/progress';
 import {
@@ -23,8 +24,10 @@ import {
   getQuizState,
   saveQuizState,
 } from '../utils/storage';
+import { STORAGE_EVENTS } from '../utils/storageKeys';
 import { QuizQuestion, QuizState, QuizAttempt, QuizLastResult } from '../types';
 import { ProgressRing } from '../components/ProgressRing';
+import { APP_NAME } from '../config/brand';
 
 interface QuestionState {
   answered: boolean;
@@ -90,7 +93,7 @@ export const Quiz: React.FC = () => {
   const [reviewQuestionIndex, setReviewQuestionIndex] = useState<number | null>(null);
   const [expandedBreakdown, setExpandedBreakdown] = useState<Record<number, boolean>>({});
 
-  // Guide modal: Show only if vn_quiz_guide_seen is not set and there are no answers yet
+  // Guide modal: Show only if quiz guide has not been seen and there are no answers yet
   const [showGuide, setShowGuide] = useState<boolean>(() => {
     if (initialCompleted) return false;
     if (initialGuideSeen) return false;
@@ -105,7 +108,7 @@ export const Quiz: React.FC = () => {
   const triggerElRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    document.title = 'Quiz Challenge — iCloudNet';
+    document.title = `Quiz Challenge — ${lessonContent.meta.title} · ${APP_NAME}`;
   }, []);
 
   // Listen for storage / quiz state changes
@@ -115,10 +118,10 @@ export const Quiz: React.FC = () => {
       setQuizState(latest);
     };
     window.addEventListener('storage', handleStorageChange);
-    window.addEventListener('vn_quiz_state_changed', handleStorageChange);
+    window.addEventListener(STORAGE_EVENTS.QUIZ_STATE_CHANGED, handleStorageChange);
     return () => {
       window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('vn_quiz_state_changed', handleStorageChange);
+      window.removeEventListener(STORAGE_EVENTS.QUIZ_STATE_CHANGED, handleStorageChange);
     };
   }, []);
 
@@ -183,7 +186,7 @@ export const Quiz: React.FC = () => {
   const currentQuestion = questions[currentIndex];
   const isAnswered = selectedOption !== null;
 
-  // 1) Answering: write the attempt to vn_quiz_state after every answer
+  // 1) Answering: write the attempt to quiz state storage after every answer
   const handleSelectOption = (index: number) => {
     if (isAnswered) return; // Locked once answered, can never be changed
     const correct = index === currentQuestion.answerIndex;
@@ -219,7 +222,7 @@ export const Quiz: React.FC = () => {
     setQuizState(updatedState);
   };
 
-  // 1) Next: write the attempt to vn_quiz_state after every Next
+  // 1) Next: write the attempt to quiz state storage after every Next
   const handleNext = () => {
     if (!isAnswered) return;
 
@@ -242,8 +245,8 @@ export const Quiz: React.FC = () => {
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      // 3) Finishing (after Q10): compute score, set last = {answers, score},
-      //    set attempt = null, update vn_progress.quizBest only if higher,
+      // 3) Finishing (after last question): compute score, set last = {answers, score},
+      //    set attempt = null, update progress.quizBest only if higher,
       //    then show results screen.
       const finalScore = answers.reduce((acc: number, ans, idx) => {
         return ans === questions[idx].answerIndex ? acc + 1 : acc;
@@ -368,29 +371,29 @@ export const Quiz: React.FC = () => {
 
   // Score band message
   const getScoreBand = (s: number) => {
-    if (s === 10) {
+    if (s === totalQuestions) {
       return {
         badge: 'Mastery',
         badgeColor: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40',
-        message: 'Flawless! You have full mastery of virtual networking, overlays, and SDN architectures.',
+        message: 'Flawless! You have a strong command of packet analysis, the Wireshark interface, packet layers, and display filters.',
       };
     } else if (s >= 8) {
       return {
         badge: 'Great Job',
         badgeColor: 'bg-cyberBlue/20 text-cyberBlue border-cyberBlue/40',
-        message: 'Strong performance! You have a solid command of network overlays, vSwitches, and traffic modes.',
+        message: 'Strong performance! You have a solid grasp of packet details, TCP flags, HTTP status codes, and display filters.',
       };
     } else if (s >= 6) {
       return {
         badge: 'Good Effort',
         badgeColor: 'bg-amber-500/20 text-amber-400 border-amber-500/40',
-        message: 'Good attempt! Review hypervisor traffic modes and encapsulation to solidify key concepts.',
+        message: 'Good effort! Review the packet layers, flags, and display filters to strengthen your understanding.',
       };
     } else {
       return {
         badge: 'Keep Practicing',
         badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
-        message: 'Revisit the lesson sections and packet flow diagrams, then give it another try.',
+        message: 'Revisit the lesson sections on the Wireshark interface, packet details, and display filters, then try again.',
       };
     }
   };
@@ -543,7 +546,7 @@ export const Quiz: React.FC = () => {
           <div className="hidden lg:block lg:col-span-4 xl:col-span-3 p-6 rounded-3xl bg-surface border border-deepIndigo shadow-card space-y-5 sticky top-6">
             <div className="flex items-center justify-between pb-3 border-b border-deepIndigo/80">
               <span className="text-xs font-bold uppercase tracking-wider text-techGray">
-                Review (10)
+                Review ({totalQuestions})
               </span>
               <button
                 onClick={() => setReviewQuestionIndex(null)}
@@ -743,7 +746,7 @@ export const Quiz: React.FC = () => {
             <div className="pt-4 border-t border-deepIndigo/80 space-y-3">
               <div className="flex items-center justify-between text-xs font-semibold text-techGray uppercase tracking-wider">
                 <span>Question Overview (click a dot to review)</span>
-                <span className="text-cyberBlue font-bold">{lastScore} of 10 Correct</span>
+                <span className="text-cyberBlue font-bold">{lastScore} of {totalQuestions} Correct</span>
               </div>
               <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
                 {questions.map((q, idx) => {
@@ -1087,7 +1090,7 @@ export const Quiz: React.FC = () => {
         <div className="hidden lg:block lg:col-span-4 xl:col-span-3 p-6 rounded-3xl bg-surface border border-deepIndigo shadow-card space-y-5 sticky top-6">
           <div className="flex items-center justify-between pb-3 border-b border-deepIndigo/80">
             <span className="text-xs font-bold uppercase tracking-wider text-techGray">
-              Questions (10)
+              Questions ({totalQuestions})
             </span>
             <span className="text-xs font-bold text-cyberBlue">Score: {score}</span>
           </div>
@@ -1170,7 +1173,7 @@ export const Quiz: React.FC = () => {
             {/* Title */}
             <div className="space-y-1">
               <span className="text-xs font-bold uppercase tracking-wider text-cyberBlue">
-                Quiz Challenge
+                {lessonContent.meta.title} · Quiz Challenge
               </span>
               <h2 id="quiz-guide-title" className="text-2xl font-black text-white">
                 Before you start
@@ -1182,7 +1185,7 @@ export const Quiz: React.FC = () => {
               <li className="flex items-start gap-3">
                 <span className="w-2 h-2 rounded-full bg-cyberBlue mt-2 shrink-0 shadow-glow" />
                 <span>
-                  <strong>10 questions</strong>, presented one at a time.
+                  <strong>{totalQuestions} questions</strong>, presented one at a time.
                 </span>
               </li>
               <li className="flex items-start gap-3">

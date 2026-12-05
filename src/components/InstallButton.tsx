@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Download, CheckCircle, Share2, Smartphone } from 'lucide-react';
+import lessonContent from '../content/lesson.json';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -81,7 +82,7 @@ export const InstallButton: React.FC = () => {
       <button
         onClick={handleInstallClick}
         className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm text-white bg-royalBlue hover:bg-blue-600 transition-all duration-200 border border-cyberBlue/40 shadow-glow hover:shadow-glow-lg active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue focus-visible:ring-offset-2 focus-visible:ring-offset-midnight"
-        title="Install Virtual Networking for full offline access"
+        title={`Install ${lessonContent.meta.title} for full offline access`}
       >
         {isIOS ? (
           <>

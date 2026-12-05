@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, HelpCircle, Terminal, Play, ArrowRight, Award, CheckCircle2, Lock } from 'lucide-react';
+import { BookOpen, HelpCircle, Terminal, Play, ArrowRight, Award, CheckCircle2, Lock, Smartphone, Globe } from 'lucide-react';
 import { ProgressRing } from '../components/ProgressRing';
+import { InstallButton } from '../components/InstallButton';
+import { ApkDownloadButton } from '../components/ApkDownloadButton';
 import { getProgress } from '../utils/progress';
 import { getQuizState } from '../utils/storage';
-import { checkCertificateEligibility } from '../utils/constants';
+import { STORAGE_EVENTS } from '../utils/storageKeys';
+import { checkCertificateEligibility, PASS_SCORE } from '../utils/constants';
+import { APP_NAME } from '../config/brand';
 import lessonContent from '../content/lesson.json';
 import quizContent from '../content/quiz.json';
 import labContent from '../content/lab.json';
@@ -14,32 +18,27 @@ export const Home: React.FC = () => {
   const [quizState, setQuizState] = useState(() => getQuizState());
 
   useEffect(() => {
-    document.title = 'iCloudNet';
+    document.title = `${lessonContent.meta.title} — ${APP_NAME}`;
     const refresh = () => {
       setProg(getProgress());
       setQuizState(getQuizState());
     };
     refresh();
 
-    window.addEventListener('vn_progress_changed', refresh);
-    window.addEventListener('vn_quiz_state_changed', refresh);
+    window.addEventListener(STORAGE_EVENTS.PROGRESS_CHANGED, refresh);
+    window.addEventListener(STORAGE_EVENTS.QUIZ_STATE_CHANGED, refresh);
     window.addEventListener('storage', refresh);
-    const quizCtaText = quizState.attempt
-    ? `Continue quiz (Q${quizState.attempt.index + 1} of 10)`
-    : prog.quizCompleted
-    ? 'View results'
-    : 'Start quiz';
 
-  return () => {
-      window.removeEventListener('vn_progress_changed', refresh);
-      window.removeEventListener('vn_quiz_state_changed', refresh);
+    return () => {
+      window.removeEventListener(STORAGE_EVENTS.PROGRESS_CHANGED, refresh);
+      window.removeEventListener(STORAGE_EVENTS.QUIZ_STATE_CHANGED, refresh);
       window.removeEventListener('storage', refresh);
     };
   }, []);
 
-  const totalLessons = lessonContent.sections.length; // 8
-  const totalLabSteps = labContent.steps.length; // 3
-  const totalQuizQuestions = quizContent.questions.length; // 10
+  const totalLessons = lessonContent.sections.length;
+  const totalLabSteps = labContent.steps.length;
+  const totalQuizQuestions = quizContent.questions.length;
 
   const currentSectionNumber = prog.lastSection || 1;
   const currentSection = lessonContent.sections.find(s => s.id === currentSectionNumber) || lessonContent.sections[0];
@@ -55,10 +54,15 @@ export const Home: React.FC = () => {
   const isCertificateUnlocked = eligibility.eligible;
 
   const quizCtaText = quizState.attempt
-    ? `Continue quiz (Q${quizState.attempt.index + 1} of 10)`
+    ? `Continue quiz (Q${quizState.attempt.index + 1} of ${totalQuizQuestions})`
     : prog.quizCompleted
     ? 'View results'
     : 'Start quiz';
+
+  const { title: moduleTitle, course, institution, tagline } = lessonContent.meta;
+  const colonIdx = moduleTitle.indexOf(':');
+  const titleLead = colonIdx !== -1 ? moduleTitle.slice(0, colonIdx + 1) : moduleTitle;
+  const titleAccent = colonIdx !== -1 ? moduleTitle.slice(colonIdx + 1).trim() : '';
 
   return (
     <div className="w-full flex flex-col justify-between space-y-8 lg:space-y-10">
@@ -69,11 +73,19 @@ export const Home: React.FC = () => {
 
         <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="flex-1 text-center lg:text-left space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyberBlue/10 border border-cyberBlue/30 text-xs font-bold text-cyberBlue">
+              <span>{course}</span>
+            </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
-              Virtual <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyberBlue via-blue-400 to-indigo-300">Networking</span>
+              {titleLead}{' '}
+              {titleAccent && (
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyberBlue via-blue-400 to-indigo-300">
+                  {titleAccent}
+                </span>
+              )}
             </h1>
             <p className="text-techGray text-base sm:text-lg max-w-3xl font-normal leading-relaxed">
-              Explore virtual network adapters (vNICs), virtual switches, overlay encapsulation (VXLAN &amp; GENEVE), and Software-Defined Networking with distributed micro-segmentation.
+              {tagline}
             </p>
 
             {/* Start / Resume Primary CTA */}
@@ -92,7 +104,7 @@ export const Home: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Progress Ring with Caption: Lesson X/8 · Quiz done/not done · Lab Y/3 */}
+          {/* Right Progress Ring with Caption */}
           <div className="flex flex-col items-center bg-midnight/80 p-6 sm:p-7 rounded-3xl border border-deepIndigo shrink-0 shadow-inner">
             <ProgressRing
               percentage={prog.overallPct}
@@ -121,7 +133,7 @@ export const Home: React.FC = () => {
                 <ArrowRight className="w-5 h-5 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-cyberBlue" />
               </h2>
               <p className="text-techGray text-sm mt-2 leading-relaxed">
-                8 comprehensive sections with packet-flow diagrams and interactive hypervisor traffic-mode simulations.
+                {totalLessons} sections on capturing, reading, and filtering packets.
               </p>
             </div>
           </div>
@@ -162,7 +174,7 @@ export const Home: React.FC = () => {
                 </span>
               </h2>
               <p className="text-techGray text-sm mt-2 leading-relaxed">
-                10 targeted questions testing vNICs, standard vs. distributed vSwitches, and SDN plane separation.
+                {totalQuizQuestions} questions covering packet analysis, the Wireshark interface, packet layers, flags, status codes, and display filters.
               </p>
             </div>
           </div>
@@ -203,7 +215,7 @@ export const Home: React.FC = () => {
                 <ArrowRight className="w-5 h-5 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-cyberBlue" />
               </h2>
               <p className="text-techGray text-sm mt-2 leading-relaxed">
-                Hands-on Open vSwitch (OVS), VXLAN VNI 100 encapsulation, and OpenFlow east-west isolation rule demo.
+                {totalLabSteps} hands-on modules to capture HTTP traffic, apply display filters, inspect layers, and reconstruct a TCP stream.
               </p>
             </div>
           </div>
@@ -262,7 +274,7 @@ export const Home: React.FC = () => {
               <p className="text-techGray text-sm mt-2 leading-relaxed">
                 {isCertificateUnlocked
                   ? 'Your official completion credential is ready to preview, download, or print.'
-                  : 'Finish the lesson, quiz (>= 6/10) and lab to unlock'}
+                  : `Finish the lesson, quiz (>= ${PASS_SCORE}/${totalQuizQuestions}) and lab to unlock`}
               </p>
             </div>
           </div>
@@ -297,15 +309,64 @@ export const Home: React.FC = () => {
         </Link>
       </div>
 
+      {/* Get the App Card: PWA + Android APK side by side */}
+      <section
+        aria-labelledby="get-the-app-heading"
+        className="p-6 sm:p-8 rounded-3xl bg-surface border border-deepIndigo shadow-card space-y-5 w-full"
+      >
+        <div className="space-y-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-cyberBlue">
+            Offline &amp; Mobile Access
+          </span>
+          <h2 id="get-the-app-heading" className="text-xl sm:text-2xl font-extrabold text-white">
+            Get the app
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          {/* Option 1: Install as web app (PWA) */}
+          <div className="p-5 rounded-2xl bg-midnight/75 border border-deepIndigo flex flex-col justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-white font-bold text-base">
+                <Globe className="w-4 h-4 text-cyberBlue shrink-0" aria-hidden="true" />
+                <h3>Install as web app (PWA)</h3>
+              </div>
+              <p className="text-xs sm:text-sm text-techGray leading-relaxed">
+                Install directly from your browser for offline access on desktop or mobile.
+              </p>
+            </div>
+            <div className="flex items-start">
+              <InstallButton />
+            </div>
+          </div>
+
+          {/* Option 2: Download Android app (APK) */}
+          <div className="p-5 rounded-2xl bg-midnight/75 border border-deepIndigo flex flex-col justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-white font-bold text-base">
+                <Smartphone className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                <h3>Download Android app (APK)</h3>
+              </div>
+              <p className="text-xs sm:text-sm text-techGray leading-relaxed">
+                Download the standalone Android package from Google Drive.
+              </p>
+            </div>
+            <div className="flex items-start">
+              <ApkDownloadButton showHelperText />
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Clean Bottom Footer */}
       <footer className="pt-8 border-t border-deepIndigo/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-techGray">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-white">iCloudNet</span>
+          <span className="font-bold text-white">{APP_NAME}</span>
           <span>•</span>
-          <span>Class Challenge Project</span>
+          <span>{course}</span>
         </div>
         <div>
-          Virtual Networking Interactive Learning Platform
+          {institution}
         </div>
       </footer>
     </div>

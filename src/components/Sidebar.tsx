@@ -4,10 +4,11 @@ import { Home, BookOpen, HelpCircle, Terminal, Wifi, WifiOff, RotateCcw, Award, 
 import { BrandLogo } from './BrandLogo';
 import { ProgressRing } from './ProgressRing';
 import { InstallButton } from './InstallButton';
+import { ApkDownloadButton } from './ApkDownloadButton';
 import { getProgress } from '../utils/progress';
-import { resetProgress, saveProgress, restoreProgressBackup, isQuizGuideSeen, getQuizState, ProgressBackup } from '../utils/storage';
+import { resetProgress, restoreProgressBackup, isQuizGuideSeen, getQuizState, ProgressBackup } from '../utils/storage';
+import { STORAGE_EVENTS } from '../utils/storageKeys';
 import { checkCertificateEligibility } from '../utils/constants';
-import { UserProgress } from '../types';
 
 export const Sidebar: React.FC = () => {
   const [prog, setProg] = useState(getProgress());
@@ -22,13 +23,13 @@ export const Sidebar: React.FC = () => {
     const handleOffline = () => setIsOnline(false);
 
     window.addEventListener('storage', refresh);
-    window.addEventListener('vn_progress_changed', refresh);
+    window.addEventListener(STORAGE_EVENTS.PROGRESS_CHANGED, refresh);
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
     return () => {
       window.removeEventListener('storage', refresh);
-      window.removeEventListener('vn_progress_changed', refresh);
+      window.removeEventListener(STORAGE_EVENTS.PROGRESS_CHANGED, refresh);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
@@ -166,9 +167,10 @@ export const Sidebar: React.FC = () => {
           </div>
         </div>
 
-        {/* Install App Button */}
-        <div>
+        {/* Install App (PWA) & Download Android App (APK) */}
+        <div className="space-y-2.5">
           <InstallButton />
+          <ApkDownloadButton fullWidth compact showHelperText />
         </div>
 
         {/* Reset Progress Action */}
@@ -176,7 +178,7 @@ export const Sidebar: React.FC = () => {
           <button
             onClick={handleResetProgress}
             className="inline-flex items-center gap-1.5 text-xs text-techGray hover:text-rose-400 transition-colors py-1 px-2 rounded-lg hover:bg-midnight focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-rose-400"
-            title="Reset vn_progress"
+            title="Reset progress"
           >
             <RotateCcw className="w-3 h-3" />
             <span>Reset progress</span>

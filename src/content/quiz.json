@@ -2,123 +2,123 @@
   "questions": [
     {
       "id": 1,
-      "prompt": "What does VXLAN stand for?",
+      "prompt": "What is Wireshark primarily used for when investigating network communication?",
       "options": [
-        "Virtual Extended Local Area Network",
-        "Virtual Extensible Local Area Network",
-        "Virtual External Local Access Network",
-        "Virtual Exchange Layer Area Network"
+        "To block all unauthorized connections automatically",
+        "To capture and analyze network packets to inspect communication",
+        "To remove malicious files from an infected computer",
+        "To configure user permissions on a network"
       ],
       "answerIndex": 1,
-      "explanation": "VXLAN stands for Virtual Extensible Local Area Network. It creates Layer 2 overlay networks over a Layer 3 IP network."
+      "explanation": "Wireshark captures network packets and lets you analyze them to inspect communication. It does not block connections, remove malware, or manage permissions."
     },
     {
       "id": 2,
-      "prompt": "What does GENEVE stand for?",
+      "prompt": "How can cybersecurity analysts use packet data captured in Wireshark to investigate a possible security incident?",
       "options": [
-        "Generic Network Virtualization Encapsulation",
-        "General Network Virtual Environment",
-        "Generic Network Virtualization Extension",
-        "Global Network Virtual Encapsulation"
+        "By identifying unusual traffic patterns, suspicious connections, and potentially malicious communication",
+        "By automatically recovering all deleted files from the affected computer",
+        "By encrypting every packet transmitted across the network",
+        "By preventing all devices from accessing the internet"
       ],
       "answerIndex": 0,
-      "explanation": "GENEVE stands for Generic Network Virtualization Encapsulation, an overlay protocol with an extensible options field."
+      "explanation": "Analysts study the captured packets for unusual traffic patterns, suspicious connections, and potentially malicious communication. This is the security purpose of packet analysis."
     },
     {
       "id": 3,
-      "prompt": "What is the primary purpose of hypervisor traffic modes?",
+      "prompt": "Which menu allows users to investigate captured packets, follow conversations, and examine protocols?",
       "options": [
-        "To manage the processor speed of virtual machines",
-        "To define how virtual machines communicate with networks and other systems",
-        "To increase the physical memory of the host computer",
-        "To install operating systems automatically"
+        "Analyze",
+        "File",
+        "View",
+        "Help"
       ],
-      "answerIndex": 1,
-      "explanation": "Traffic modes define how VMs connect and exchange data with the host, other VMs, and external networks, which sets their connectivity and isolation."
+      "answerIndex": 0,
+      "explanation": "The Analyze menu is used to analyze and investigate captured packets: filter traffic, follow conversations, examine protocols, and identify possible packet issues."
     },
     {
       "id": 4,
-      "prompt": "Which statement best describes Host-Only networking?",
+      "prompt": "Which toolbar action is most appropriate when you need to preserve your analysis data before closing Wireshark?",
       "options": [
-        "It places every VM directly on the physical LAN.",
-        "It guarantees that every VM has internet access.",
-        "It translates all VM addresses into public IP addresses.",
-        "It creates a private virtual network for the host and connected VMs."
+        "Start Capture",
+        "Find Packet",
+        "Save Capture File",
+        "Restart Capture"
       ],
-      "answerIndex": 3,
-      "explanation": "Host-Only creates a private virtual network for the host and its VMs. It provides no physical LAN or internet access by default."
+      "answerIndex": 2,
+      "explanation": "Saving the capture file (the Save / Save As button on the toolbar) keeps your data. Start begins a capture, Find Packet searches for a packet, and Restart restarts the current capture session."
     },
     {
       "id": 5,
-      "prompt": "A VM must access the internet, but other LAN devices should not normally initiate direct connections to it. Which mode best matches this requirement?",
+      "prompt": "Which display filter shows only the HTTP GET requests sent by the client?",
       "options": [
-        "Host-Only",
-        "NAT",
-        "Bridged",
-        "Disconnected"
+        "tcp.port == 80",
+        "http.request.method == \"GET\"",
+        "ip.dst == 146.75.22.172",
+        "http.response.code == 200"
       ],
       "answerIndex": 1,
-      "explanation": "NAT gives the VM outbound internet access through the host while generally restricting unsolicited incoming connections."
+      "explanation": "http.request.method == \"GET\" matches HTTP requests that use the GET method. tcp.port == 80 shows all port 80 traffic, ip.dst filters by destination address, and http.response.code == 200 shows OK responses."
     },
     {
       "id": 6,
-      "prompt": "Which networking mode allows a VM to function as a separate device on the same physical LAN as the host?",
+      "prompt": "In the Packet Details pane, which section shows the source and destination port numbers and the SYN/ACK flags?",
       "options": [
-        "Host-Only",
-        "NAT",
-        "Internal",
-        "Bridged"
+        "Frame",
+        "Ethernet II",
+        "Internet Protocol",
+        "TCP"
       ],
       "answerIndex": 3,
-      "explanation": "Bridged mode connects the VM to the same physical network as the host, so it acts like its own device on the LAN."
+      "explanation": "The TCP section shows source and destination port numbers, sequence and acknowledgment numbers, and the flag set (such as SYN and ACK). Frame, Ethernet, and IP show frame details, MAC addresses, and IP addresses."
     },
     {
       "id": 7,
-      "prompt": "In Bridged mode, how does a VM appear on the network?",
+      "prompt": "Which TCP flag is used to initiate a connection during the 3-way handshake?",
       "options": [
-        "It shares the host's IP address and hides behind it",
-        "It can only communicate with other VMs on the same host",
-        "It gets its own LAN address, like a separate device",
-        "It has no network access until the host is rebooted"
+        "ACK",
+        "FIN",
+        "SYN",
+        "RST"
       ],
       "answerIndex": 2,
-      "explanation": "In Bridged mode the VM can get its own IP address from the physical network's DHCP server, like any other LAN device."
+      "explanation": "SYN starts a TCP connection. It is the first packet of the three-way handshake (SYN, then SYN/ACK, then ACK). FIN closes a connection and RST forcefully terminates it."
     },
     {
       "id": 8,
-      "prompt": "Which problem does VXLAN mainly address in virtualized data centers?",
+      "prompt": "What does an HTTP status code of 404 typically indicate?",
       "options": [
-        "It encrypts all traffic between hypervisors.",
-        "It limits the number of VMs allowed on a host.",
-        "It removes the need for physical switches entirely.",
-        "It overcomes the VLAN segment limit and stretches Layer 2 over Layer 3."
+        "Resource not found",
+        "Unauthorized access",
+        "Internal server error",
+        "Bad request"
       ],
-      "answerIndex": 3,
-      "explanation": "VLANs offer only 4,094 usable IDs. VXLAN's 24-bit VNI gives about 16.7 million, and it carries Layer 2 networks over a Layer 3 underlay."
+      "answerIndex": 0,
+      "explanation": "404 means Not Found. 401 is Unauthorized, 500 is Internal Server Error, and 400 is Bad Request."
     },
     {
       "id": 9,
-      "prompt": "Which statement about SDN is CORRECT?",
+      "prompt": "Why is transmitting login credentials over HTTP considered a security risk?",
       "options": [
-        "Every switch independently decides all network policies",
-        "SDN decouples the control plane from the data plane",
-        "The controller forwards every packet itself",
-        "SDN requires static CLI configuration on each switch"
+        "HTTP automatically deletes the user's credentials after transmission",
+        "The credentials may be exposed because the data is transmitted without encryption",
+        "HTTP prevents the server from receiving login requests",
+        "The credentials are automatically converted into encrypted packets"
       ],
       "answerIndex": 1,
-      "explanation": "SDN separates the control plane (a centralized controller with a global view) from the data plane (switches that forward packets based on pushed rules)."
+      "explanation": "HTTP sends data without encryption, so anyone who can capture the packets may read the credentials. In the lab, Follow TCP Stream shows the username and password in plain text."
     },
     {
       "id": 10,
-      "prompt": "Which statement is CORRECT?",
+      "prompt": "How can cybersecurity analysts use Wireshark to identify potential security risks in web traffic?",
       "options": [
-        "OpenFlow encrypts VXLAN tunnels",
-        "Open vSwitch is a hardware-only switch",
-        "VXLAN encapsulates an inner Ethernet frame inside an outer UDP/IP packet",
-        "Micro-segmentation allows all traffic between workloads by default"
+        "By automatically removing all malware from the network",
+        "By preventing users from accessing suspicious websites",
+        "By examining packet contents and identifying unencrypted sensitive data or suspicious communication",
+        "By encrypting all network traffic without changing any system settings"
       ],
       "answerIndex": 2,
-      "explanation": "VXLAN wraps the inner Ethernet frame in an outer UDP/IP packet (UDP port 4789). OpenFlow manages flow tables, OVS is a software switch, and micro-segmentation restricts east-west traffic."
+      "explanation": "Wireshark is a passive analysis tool. Analysts examine packet contents to find unencrypted sensitive data or suspicious communication; it does not remove malware, block sites, or encrypt traffic."
     }
   ]
 }

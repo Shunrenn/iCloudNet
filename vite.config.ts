@@ -9,9 +9,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'icons/*.png'],
       manifest: {
-        name: 'iCloudNet',
-        short_name: 'iCloudNet',
-        description: 'Interactive Virtual Networking Learning Module & Lab Guide',
+        name: 'Wireshark: Packet Analysis',
+        short_name: 'Wireshark',
+        description: 'Capture network traffic, identify common protocols, and apply basic display filters.',
         theme_color: '#0A0818',
         background_color: '#0A0818',
         display: 'standalone',

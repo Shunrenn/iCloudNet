@@ -2,7 +2,16 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Award, Download, Printer, Lock, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
 import { getProgress } from '../utils/progress';
-import { checkCertificateEligibility, PASS_SCORE } from '../utils/constants';
+import { STORAGE_EVENTS } from '../utils/storageKeys';
+import {
+  checkCertificateEligibility,
+  PASS_SCORE,
+  TOTAL_LESSONS,
+  TOTAL_LAB_STEPS,
+  TOTAL_QUIZ_QUESTIONS,
+} from '../utils/constants';
+import lessonContent from '../content/lesson.json';
+import { APP_NAME } from '../config/brand';
 
 // Regex allowing letters (including accented/Latin-1 Unicode), spaces, dots, hyphens, apostrophes
 const NAME_REGEX = /^[A-Za-z\u00C0-\u024F\u1E00-\u1EFF\s.'-]+$/;
@@ -45,13 +54,13 @@ export const Certificate: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    document.title = 'Completion Certificate — iCloudNet';
+    document.title = `Certificate — ${lessonContent.meta.title} · ${APP_NAME}`;
     const refresh = () => setProg(getProgress());
     refresh();
-    window.addEventListener('vn_progress_changed', refresh);
+    window.addEventListener(STORAGE_EVENTS.PROGRESS_CHANGED, refresh);
     window.addEventListener('storage', refresh);
     return () => {
-      window.removeEventListener('vn_progress_changed', refresh);
+      window.removeEventListener(STORAGE_EVENTS.PROGRESS_CHANGED, refresh);
       window.removeEventListener('storage', refresh);
     };
   }, []);
@@ -211,7 +220,7 @@ export const Certificate: React.FC = () => {
     ctx.textBaseline = 'middle';
     ctx.font = '700 32px Montserrat, sans-serif';
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText('iCloudNet', W / 2, 275);
+    ctx.fillText(APP_NAME, W / 2, 275);
     ctx.restore();
 
     // 4. Certificate Title
@@ -289,16 +298,16 @@ export const Certificate: React.FC = () => {
     ctx.fillStyle = '#A0A5AE';
     ctx.fillText('has completed the self-paced module', W / 2, 715);
 
-    // Module Title: "Virtual Networking"
+    // Module Title from lesson.json meta
     ctx.font = '700 52px Montserrat, sans-serif';
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText('Virtual Networking', W / 2, 785);
+    ctx.fillText(lessonContent.meta.title, W / 2, 785);
     ctx.restore();
 
-    // 7. Verified Metrics Badge Box: "Lesson 8/8 · Quiz {quizBest}/10 · Lab 3/3"
+    // 7. Verified Metrics Badge Box: "Lesson X/N · Quiz {quizBest}/M · Lab Y/K"
     ctx.save();
-    const quizScoreText = prog.quizBest !== null ? `${prog.quizBest}/10` : '6/10';
-    const metricsText = `Lesson 8/8  ·  Quiz ${quizScoreText}  ·  Lab 3/3`;
+    const quizScoreText = prog.quizBest !== null ? `${prog.quizBest}/${TOTAL_QUIZ_QUESTIONS}` : `${PASS_SCORE}/${TOTAL_QUIZ_QUESTIONS}`;
+    const metricsText = `Lesson ${TOTAL_LESSONS}/${TOTAL_LESSONS}  ·  Quiz ${quizScoreText}  ·  Lab ${TOTAL_LAB_STEPS}/${TOTAL_LAB_STEPS}`;
 
     ctx.font = '600 24px Montserrat, sans-serif';
     const textWidth = ctx.measureText(metricsText).width;
@@ -372,9 +381,13 @@ export const Certificate: React.FC = () => {
         .trim()
         .replace(/[^a-z0-9]+/gi, '-')
         .replace(/^-+|-+$/g, '') || 'learner';
+      const moduleSlug = lessonContent.meta.title
+        .replace(/[^a-z0-9]+/gi, '-')
+        .replace(/^-+|-+$/g, '') || 'Module';
+      const brandSlug = APP_NAME.replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '') || 'App';
       const a = document.createElement('a');
       a.href = url;
-      a.download = `iCloudNet-Virtual-Networking-Certificate-${slug}.png`;
+      a.download = `${brandSlug}-${moduleSlug}-Certificate-${slug}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -408,7 +421,7 @@ export const Certificate: React.FC = () => {
           </div>
 
           <p className="text-techGray text-sm sm:text-base leading-relaxed">
-            Finish all three modules with a passing grade to unlock and generate your official iCloudNet Certificate of Completion.
+            Finish all three modules with a passing grade to unlock and generate your official {APP_NAME} Certificate of Completion.
           </p>
 
           {/* Module Requirements Checklist */}
@@ -470,7 +483,7 @@ export const Certificate: React.FC = () => {
                     </span>
                   </div>
                   <span className="text-xs text-techGray mt-0.5 block">
-                    Quiz: best {eligibility.quizScore !== null ? `${eligibility.quizScore}/10` : 'not attempted'}, need {PASS_SCORE}/10
+                    Quiz: best {eligibility.quizScore !== null ? `${eligibility.quizScore}/${TOTAL_QUIZ_QUESTIONS}` : 'not attempted'}, need {PASS_SCORE}/{TOTAL_QUIZ_QUESTIONS}
                   </span>
                 </div>
               </div>

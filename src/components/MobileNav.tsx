@@ -1,13 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, BookOpen, HelpCircle, Terminal, Wifi, WifiOff, Award, Lock } from 'lucide-react';
+import {
+  Home,
+  BookOpen,
+  HelpCircle,
+  Terminal,
+  Wifi,
+  WifiOff,
+  Award,
+  Lock,
+  Smartphone,
+  ChevronDown,
+} from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { InstallButton } from './InstallButton';
+import { ApkDownloadButton } from './ApkDownloadButton';
 import { getProgress } from '../utils/progress';
+import { STORAGE_EVENTS } from '../utils/storageKeys';
 import { checkCertificateEligibility } from '../utils/constants';
 
 export const MobileTopBar: React.FC = () => {
-  const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
+  const [isOnline, setIsOnline] = useState<boolean>(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [showAppMenu, setShowAppMenu] = useState<boolean>(false);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -23,26 +39,71 @@ export const MobileTopBar: React.FC = () => {
   }, []);
 
   return (
-    <header className="lg:hidden sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-deepIndigo px-4 py-2.5 flex items-center justify-between">
-      <NavLink to="/" className="flex items-center gap-2">
-        <BrandLogo size={36} showText={true} />
-      </NavLink>
+    <header className="lg:hidden sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-deepIndigo">
+      <div className="px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 min-w-0">
+        <NavLink to="/" className="flex items-center gap-2 min-w-0">
+          <BrandLogo size={34} showText={true} />
+        </NavLink>
 
-      <div className="flex items-center gap-2.5">
-        <div
-          className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold border ${
-            isOnline
-              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-              : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-          }`}
-          title={isOnline ? 'Online - Precached for offline' : 'Offline Mode'}
-        >
-          {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
-          <span className="hidden sm:inline">{isOnline ? 'Ready Offline' : 'Offline'}</span>
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div
+            className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold border ${
+              isOnline
+                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+            }`}
+            title={isOnline ? 'Online - Precached for offline' : 'Offline Mode'}
+          >
+            {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{isOnline ? 'Ready Offline' : 'Offline'}</span>
+          </div>
+
+          <div className="hidden sm:block">
+            <InstallButton />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowAppMenu((prev) => !prev)}
+            aria-expanded={showAppMenu}
+            aria-controls="mobile-get-app-menu"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-100 bg-midnight/90 hover:bg-surfaceRaised border border-deepIndigo hover:border-cyberBlue/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyberBlue"
+          >
+            <Smartphone className="w-3.5 h-3.5 text-cyberBlue" aria-hidden="true" />
+            <span>Get app</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-techGray transition-transform ${
+                showAppMenu ? 'rotate-180' : ''
+              }`}
+              aria-hidden="true"
+            />
+          </button>
         </div>
-
-        <InstallButton />
       </div>
+
+      {/* Collapsible Mobile App Options Menu (PWA + Android APK) */}
+      {showAppMenu && (
+        <div
+          id="mobile-get-app-menu"
+          className="px-4 py-3.5 border-t border-deepIndigo/80 bg-midnight/95 space-y-3"
+        >
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-cyberBlue block">
+              Install as web app (PWA)
+            </span>
+            <div className="flex items-start">
+              <InstallButton />
+            </div>
+          </div>
+
+          <div className="pt-2.5 border-t border-deepIndigo/60 space-y-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 block">
+              Download Android app (APK)
+            </span>
+            <ApkDownloadButton fullWidth compact showHelperText />
+          </div>
+        </div>
+      )}
     </header>
   );
 };
@@ -54,10 +115,10 @@ export const MobileBottomNav: React.FC = () => {
   useEffect(() => {
     const refresh = () => setProg(getProgress());
     refresh();
-    window.addEventListener('vn_progress_changed', refresh);
+    window.addEventListener(STORAGE_EVENTS.PROGRESS_CHANGED, refresh);
     window.addEventListener('storage', refresh);
     return () => {
-      window.removeEventListener('vn_progress_changed', refresh);
+      window.removeEventListener(STORAGE_EVENTS.PROGRESS_CHANGED, refresh);
       window.removeEventListener('storage', refresh);
     };
   }, [location.pathname]);

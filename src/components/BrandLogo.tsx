@@ -1,4 +1,6 @@
 import React from 'react';
+import lessonContent from '../content/lesson.json';
+import { APP_NAME } from '../config/brand';
 
 interface BrandLogoProps {
   className?: string;
@@ -12,7 +14,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   showText = true,
 }) => {
   return (
-    <div className={`flex items-center gap-3 ${className}`}>
+    <div className={`flex items-center gap-2.5 sm:gap-3 min-w-0 ${className}`}>
       <div 
         className="relative flex items-center justify-center shrink-0 rounded-2xl p-1.5 transition-transform hover:scale-105"
         style={{
@@ -87,16 +89,24 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       </div>
 
       {showText && (
-        <div className="flex flex-col">
-          <div className="flex items-center gap-2">
-            <span className="text-xl font-bold tracking-tight text-white">
-              iCloud<span className="text-cyberBlue">Net</span>
+        <div className="flex flex-col min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span className="text-lg sm:text-xl font-bold tracking-tight text-white truncate">
+              {APP_NAME === 'iCloudNet' ? (
+                <>
+                  iCloud<span className="text-cyberBlue">Net</span>
+                </>
+              ) : (
+                APP_NAME
+              )}
             </span>
-            <span className="text-xs font-bold uppercase tracking-wider bg-cyberBlue/10 text-cyberBlue border border-cyberBlue/30 px-1.5 py-0.5 rounded">
+            <span className="text-xs font-bold uppercase tracking-wider bg-cyberBlue/10 text-cyberBlue border border-cyberBlue/30 px-1.5 py-0.5 rounded shrink-0">
               PWA
             </span>
           </div>
-          <span className="text-xs text-techGray font-medium">Virtual Networking</span>
+          <span className="text-xs text-techGray font-medium leading-tight truncate" title={lessonContent.meta.title}>
+            {lessonContent.meta.title}
+          </span>
         </div>
       )}
     </div>

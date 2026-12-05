@@ -37,7 +37,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ command, disabled = false 
   return (
     <div className="relative group my-3.5 rounded-2xl overflow-hidden border border-deepIndigo bg-[#050414] shadow-inner">
       <div className="flex items-center justify-between px-4 py-2 bg-midnight/90 border-b border-deepIndigo/80 text-xs text-techGray font-mono">
-        <span className="font-semibold">Terminal Command</span>
+        <span className="font-semibold">Command</span>
         <button
           onClick={disabled ? undefined : handleCopy}
           disabled={disabled}

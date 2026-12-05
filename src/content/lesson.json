@@ -1,114 +1,1086 @@
 {
+  "meta": {
+    "moduleId": "wireshark",
+    "title": "Wireshark: Packet Analysis",
+    "course": "INTE 401 (Information Assurance and Security 2)",
+    "institution": "PUP College of Computer and Information Sciences",
+    "tagline": "Capture network traffic, identify common protocols, and apply basic display filters."
+  },
   "sections": [
     {
       "id": 1,
-      "title": "Virtualization Fundamentals and the vNIC",
+      "title": "Introduction to Packet Analysis",
       "blocks": [
-        { "type": "text", "body": "Virtualization lets one physical host run many virtual machines (VMs). The hypervisor, such as ESXi, KVM, or Hyper-V, shares the host's CPU, memory, storage, and network among them. This moves networking from physical cables and switches into software." },
-        { "type": "text", "body": "The hypervisor sits between the VMs and the physical network card. A packet travels from the VM to its vNIC, then to the vSwitch, and out through the physical NIC." },
-        { "type": "list", "items": [
-          "VM → vNIC → vSwitch → physical NIC"
-        ] },
-        { "type": "text", "body": "The vNIC is a software network adapter inside each VM, with its own MAC address and IP configuration. Common types are E1000, VMXNET3, and VirtIO." }
+        {
+          "type": "text",
+          "body": "By the end of this module you will be able to:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Capture network traffic.",
+            "Identify common protocols.",
+            "Apply basic display filters."
+          ]
+        },
+        {
+          "type": "text",
+          "body": "Packet analysis is the practice of inspecting the packets that travel across a network. It is used for three main purposes:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Traffic inspection: Monitor raw network data.",
+            "Troubleshooting: Diagnose application connection errors.",
+            "Security: Identify suspicious payload signatures."
+          ]
+        }
       ]
     },
     {
       "id": 2,
-      "title": "Virtual Switches: Standard vs. Distributed",
+      "title": "The Wireshark Interface",
       "blocks": [
-        { "type": "text", "body": "A vSwitch is a software Layer 2 switch inside the hypervisor. It connects VMs to each other and to the physical network through uplinks." },
-        { "type": "table", "headers": ["Standard vSwitch", "Distributed vSwitch"], "rows": [
-          ["Configured separately on each host", "Configured once, centrally, and applied across all hosts"],
-          ["Fine for small setups", "Gives consistent policies and easier live migration"]
-        ] }
+        {
+          "type": "text",
+          "body": "The Wireshark start screen is made up of a few key areas:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Command menus: the menu bar across the top of the window.",
+            "Recent pcap files opened: quick access to capture files you used before.",
+            "Link-layer interfaces where frames can be captured: the list of network interfaces you can start a capture on.",
+            "Status bar: shows information about the current capture at the bottom of the window."
+          ]
+        }
       ]
     },
     {
       "id": 3,
-      "title": "Hypervisor Traffic Modes",
+      "title": "The Menu Bar",
       "blocks": [
-        { "type": "text", "body": "Hypervisor traffic modes define how virtual machines connect and exchange data with the host computer, other VMs, and external networks. Using vNICs and vSwitches, the hypervisor manages and directs network traffic according to the selected mode. The mode determines the VM's accessibility, connectivity, and level of isolation. The three common modes are Bridged, NAT, and Host-Only." },
+        {
+          "type": "text",
+          "body": "Each menu in the menu bar groups related tools:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Menu",
+            "What it is used for"
+          ],
+          "rows": [
+            [
+              "File",
+              "Used to manage capture files. It allows the user to open, save, export, print, merge, and close packet capture files."
+            ],
+            [
+              "Edit",
+              "Used to search, mark, ignore, and manage packets, as well as change Wireshark settings and preferences."
+            ],
+            [
+              "View",
+              "Used to control the appearance of the Wireshark interface and how captured packets are displayed."
+            ],
+            [
+              "Go",
+              "Used to navigate through captured packets. It helps the user quickly move to a specific packet or move forward and backward through the capture."
+            ],
+            [
+              "Capture",
+              "Used to control live packet capturing. It allows the user to select a network interface, configure capture settings, start/stop capturing, and use capture filters."
+            ],
+            [
+              "Analyze",
+              "Used to analyze and investigate captured packets. It helps users filter traffic, follow conversations, examine protocols, and identify possible packet issues."
+            ],
+            [
+              "Statistics",
+              "Used to summarize and visualize network traffic. It provides graphs, protocol statistics, conversations, endpoints, packet sizes, and other information about the captured traffic."
+            ],
+            [
+              "Telephony",
+              "Used to analyze telecommunication and voice-related traffic. It provides tools for examining VoIP calls, SIP, RTP, GSM, and other telecommunication protocols."
+            ],
+            [
+              "Wireless",
+              "Used to analyze wireless network traffic, particularly Bluetooth and WLAN-related packets. It provides information about wireless devices, Bluetooth communication, and WLAN traffic."
+            ],
+            [
+              "Tools",
+              "Used to access additional network analysis and scripting tools. These tools can assist with firewall rules, credential-related information, and Lua scripting or plugins."
+            ],
+            [
+              "Help",
+              "Used to get information and assistance about Wireshark. It provides documentation, FAQs, sample capture files, updates, online resources, and information about the installed version."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "The Main Toolbar and Display Filter Bar",
+      "blocks": [
+        {
+          "type": "text",
+          "body": "Capture and file controls:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Toolbar item",
+            "Description"
+          ],
+          "rows": [
+            [
+              "Start",
+              "Starts capturing packets with the same options as the last capture or the default options if none were set."
+            ],
+            [
+              "Stop",
+              "Stops the currently running capture."
+            ],
+            [
+              "Restart",
+              "Restarts the current capture session."
+            ],
+            [
+              "Options...",
+              "Opens the \"Capture Options\" dialog box."
+            ],
+            [
+              "Open...",
+              "Opens the file open dialog box, which allows you to load a capture file for viewing."
+            ],
+            [
+              "Save As...",
+              "Saves the current capture file to whatever file you would like. If you currently have a temporary capture file open, the \"Save\" icon will be shown instead."
+            ],
+            [
+              "Close",
+              "Closes the current capture. If you have not saved the capture, you will be asked to save it first."
+            ],
+            [
+              "Reload",
+              "Reloads the current capture file."
+            ],
+            [
+              "Find Packet...",
+              "Find a packet based on different criteria."
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "body": "Navigation and display controls:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Toolbar item",
+            "Description"
+          ],
+          "rows": [
+            [
+              "Go Back",
+              "Jump back in the packet history. Hold down the Alt key (Option on macOS) to go back in the selection history."
+            ],
+            [
+              "Go Forward",
+              "Jump forward in the packet history. Hold down the Alt key (Option on macOS) to go forward in the selection history."
+            ],
+            [
+              "Go to Packet...",
+              "Go to a specific packet."
+            ],
+            [
+              "Go To First Packet",
+              "Jump to the first packet of the capture file."
+            ],
+            [
+              "Go To Last Packet",
+              "Jump to the last packet of the capture file."
+            ],
+            [
+              "Auto Scroll in Live Capture",
+              "Auto scroll the packet list while doing a live capture (or not)."
+            ],
+            [
+              "Aggregation in Live Capture",
+              "Activates the Aggregation View, which displays frames aggregated by selected field values, showing only the most recently received ones for each combination. Disabled by default; it can be enabled by adding aggregation fields in Preferences → Aggregation → Aggregation fields."
+            ],
+            [
+              "Colorize",
+              "Colorize the packet list (or not)."
+            ],
+            [
+              "Zoom In",
+              "Zoom into the packet data (increase the font size)."
+            ],
+            [
+              "Zoom Out",
+              "Zoom out of the packet data (decrease the font size)."
+            ],
+            [
+              "Normal Size",
+              "Set the zoom level back to 100%."
+            ],
+            [
+              "Resize Columns",
+              "Resize columns, so the content fits into them."
+            ],
+            [
+              "Reset Layout",
+              "Reset the layout to the default size."
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "body": "The display filter bar sits right below the toolbar:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Item",
+            "Description"
+          ],
+          "rows": [
+            [
+              "Bookmarks",
+              "Manage or select saved filters."
+            ],
+            [
+              "Filter Input",
+              "The area to enter or edit a display filter string. A syntax check is done while you are typing. The background turns red if you enter an incomplete or invalid string, and becomes green when you enter a valid string. After changing the filter, press Apply (or Enter/Return) to apply it to the display. This field also shows the currently applied filter."
+            ],
+            [
+              "Clear",
+              "Reset the current display filter and clear the edit area."
+            ],
+            [
+              "Apply",
+              "Apply the current value in the edit area as the new display filter. Applying a display filter on large capture files might take quite a long time."
+            ],
+            [
+              "Recent",
+              "Select from a list of recently applied filters."
+            ],
+            [
+              "Add Button",
+              "Add a new filter button."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "The Packet Details Pane",
+      "blocks": [
+        {
+          "type": "text",
+          "body": "The packet details pane is where you can see the details of an individual packet. It is divided into several sections, and each section provides a different type of information about the packet you selected. The functions in this pane help you analyze and interpret captured packets."
+        },
+        {
+          "type": "text",
+          "body": "Core sections:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Section",
+            "What it shows"
+          ],
+          "rows": [
+            [
+              "Frame",
+              "Basic information about the frame, including frame number, timestamp, and frame length."
+            ],
+            [
+              "Ethernet",
+              "Information about the Ethernet frame, including source and destination MAC addresses."
+            ],
+            [
+              "Internet Protocol (IP)",
+              "Information about the IP packet, including the source and destination IP addresses, the IP version (IPv4 or IPv6), and the protocol used."
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "body": "Common transport and application protocols (based on the selected packet):"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Section",
+            "What it shows"
+          ],
+          "rows": [
+            [
+              "Transmission Control Protocol (TCP)",
+              "Information about TCP segments, including source and destination port numbers, sequence and acknowledgment numbers, and flag sets."
+            ],
+            [
+              "User Datagram Protocol (UDP)",
+              "Information about UDP datagrams, including source and destination port numbers."
+            ],
+            [
+              "HTTP (Hypertext Transfer Protocol)",
+              "Information about the HTTP request or response, including the method used, the request URI, and the response status code."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Flags, Status Codes, and a Sample Packet",
+      "blocks": [
+        {
+          "type": "text",
+          "body": "TCP flags tell you what a connection is doing:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Flag",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "SYN",
+              "Start a TCP connection"
+            ],
+            [
+              "ACK",
+              "Acknowledge received data"
+            ],
+            [
+              "FIN",
+              "Finish/close the connection"
+            ],
+            [
+              "RST",
+              "Reset/forcefully terminate the connection"
+            ],
+            [
+              "PSH",
+              "Push data to the application"
+            ],
+            [
+              "URG",
+              "Urgent data"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "body": "Common HTTP status codes:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Status code",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "200",
+              "OK / Successful"
+            ],
+            [
+              "301",
+              "Moved Permanently"
+            ],
+            [
+              "302",
+              "Found / Temporary"
+            ],
+            [
+              "304",
+              "Not Modified"
+            ],
+            [
+              "400",
+              "Bad Request"
+            ],
+            [
+              "401",
+              "Unauthorized"
+            ],
+            [
+              "403",
+              "Forbidden"
+            ],
+            [
+              "404",
+              "Not Found"
+            ],
+            [
+              "500",
+              "Internal Server Error"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "body": "Now explore a real sample packet. Open each layer to see what it tells you."
+        },
         {
           "type": "widget",
-          "name": "trafficModes",
+          "name": "packetLayers",
+          "requiredInteraction": {
+            "type": "openAll",
+            "count": 4
+          },
           "data": {
-            "modes": [
+            "protocolChain": "eth:ethertype:ip:tcp:http",
+            "layers": [
               {
-                "id": "bridged",
-                "label": "Bridged",
-                "summary": "Connects a VM to the same physical network as the host, so it functions like a separate device on the LAN. The hypervisor forwards the VM's traffic through a virtual bridge and the host's physical network adapter, and the VM can obtain its own IP address from the physical network's DHCP server. This mode allows communication with other network devices but may expose the VM to the same network-level risks.",
-                "topology": {
-                  "physicalPC": "192.168.254.102",
-                  "host": "192.168.254.101",
-                  "vms": [
-                    { "name": "VM1", "ip": "192.168.254.103" },
-                    { "name": "VM2", "ip": "192.168.254.104" }
-                  ],
-                  "internetReachable": true,
-                  "viaNat": false
-                },
-                "advantages": [
-                  "Communicates with other devices on the LAN",
-                  "Supports accessible servers and services",
-                  "Can receive its own LAN IP address"
-                ],
-                "limitations": [
-                  "May be visible to other LAN devices",
-                  "Depends on network and security policies",
-                  "Exposes the VM to LAN-related security risks"
-                ],
-                "bestFor": "Hosting web servers, database servers, or other services that need to be accessible to devices on the network."
+                "id": "frame",
+                "title": "Frame / Physical Layer",
+                "details": [
+                  "Frame Length & Capture Length: 503 bytes (4024 bits) captured on wire.",
+                  "Protocols in Frame: eth:ethertype:ip:tcp:http.",
+                  "Timestamp: Captured on Sep 29, 2020 at 15:04:21 Malay Peninsula Standard Time."
+                ]
               },
               {
-                "id": "nat",
-                "label": "NAT",
-                "summary": "Allows a VM to access external networks, such as the internet, through the host computer's network connection. The VM uses a private IP address, and the hypervisor's NAT service translates its outgoing traffic so it can travel through the host's network and directs returning traffic back to the VM. In basic NAT mode, direct incoming connections are generally restricted, and VMs may be isolated from one another depending on the hypervisor configuration.",
-                "topology": {
-                  "physicalPC": "192.168.254.102",
-                  "host": "192.168.254.101",
-                  "vms": [
-                    { "name": "VM1", "ip": "192.168.1.1" },
-                    { "name": "VM2", "ip": "192.168.1.2" }
-                  ],
-                  "internetReachable": true,
-                  "viaNat": true
-                },
-                "advantages": [
-                  "Provides convenient outbound internet access",
-                  "Uses a private IP address for the VM",
-                  "Limits unsolicited incoming connections by default"
-                ],
-                "limitations": [
-                  "Incoming connections may require port forwarding",
-                  "Does not guarantee complete security",
-                  "VM-to-VM communication depends on the NAT configuration"
-                ],
-                "bestFor": "Everyday internet access, software testing, and development tasks that require connectivity without direct exposure to the local network."
+                "id": "ethernet",
+                "title": "Ethernet II (Data Link Layer)",
+                "details": [
+                  "Source MAC Address: Intel_f9:47:1e (34:2e:b7:f9:47:1e).",
+                  "Destination MAC Address: HuaweiTechno_fe:c3:29 (58:73:d1:fe:c3:29).",
+                  "Type: IPv4 (0x0800)."
+                ]
               },
               {
-                "id": "hostonly",
-                "label": "Host-Only",
-                "summary": "Creates a private virtual network that allows the host computer and connected VMs to communicate with one another. The hypervisor connects the VMs through their vNICs to a virtual network adapter on the host, with each device using an IP address within the private subnet. This mode does not provide physical LAN or internet access by default, making it suitable for isolated testing and cybersecurity labs.",
-                "topology": {
-                  "physicalPC": "192.168.254.102",
-                  "host": "10.0.0.1",
-                  "vms": [
-                    { "name": "VM1", "ip": "10.0.0.2" },
-                    { "name": "VM2", "ip": "10.0.0.3" }
-                  ],
-                  "internetReachable": false,
-                  "viaNat": false
-                },
-                "advantages": [
-                  "Supports isolated laboratory exercises",
-                  "Allows host-to-VM and VM-to-VM communication",
-                  "Reduces accidental exposure of test systems to the physical network"
+                "id": "ip",
+                "title": "Internet Protocol Version 4 (Network Layer)",
+                "details": [
+                  "Source IP: 192.168.1.16 (local client machine).",
+                  "Destination IP: 146.75.22.172 (remote Microsoft delivery server).",
+                  "Total Length: 489 bytes.",
+                  "Protocol: TCP (6).",
+                  "Header Length: 20 bytes.",
+                  "Time to Live (TTL): 128."
+                ]
+              },
+              {
+                "id": "http",
+                "title": "Hypertext Transfer Protocol (Application Layer)",
+                "details": [
+                  "Request Method: GET.",
+                  "Requested URI: /filestreamingservice/files/648b42c1-3d3f-40cc-b484-85548e6d6ace?P1=1790669848&P2=404&P3=2&P4=... (shortened).",
+                  "HTTP Version: HTTP/1.1.",
+                  "Host Header: 1d.tlu.dl.delivery.mp.microsoft.com.",
+                  "User-Agent: Microsoft-Delivery-Optimization/10.1.",
+                  "Range Request: bytes=187695104-188743679 (requesting a specific chunk of a file).",
+                  "Content Length: 0."
+                ]
+              }
+            ],
+            "overall": "This packet is an HTTP GET request sent by a Windows system using the Microsoft Delivery Optimization service to download a partial file block (ranging from byte 187,695,104 to 188,743,679) over plain HTTP (Port 80)."
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Applying Filters",
+      "blocks": [
+        {
+          "type": "text",
+          "body": "Capture filters and display filters are not the same thing:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Capture filter",
+            "Display filter"
+          ],
+          "rows": [
+            [
+              "When applied?",
+              "Before capturing",
+              "After capturing"
+            ],
+            [
+              "What it does?",
+              "Saves only matching packets",
+              "Hides non-matching packets"
+            ],
+            [
+              "Data deleted?",
+              "Yes, unmatched packets are never saved",
+              "No, everything stays in the file"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "body": "How to apply a display filter:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Step 1: Click the filter bar or press Ctrl + /.",
+            "Step 2: Type your filter.",
+            "Step 3: Check the bar color (green means valid, red means incomplete or invalid).",
+            "Step 4: Press Enter or click the Apply arrow.",
+            "Step 5: Click Clear (X) to reset."
+          ]
+        },
+        {
+          "type": "text",
+          "body": "Common display filters:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Goal",
+            "Filter"
+          ],
+          "rows": [
+            [
+              "Traffic to/from one IP",
+              "ip.addr == 192.168.1.16"
+            ],
+            [
+              "Source IP only",
+              "ip.src == 192.168.1.16"
+            ],
+            [
+              "Destination IP only",
+              "ip.dst == 146.75.22.172"
+            ],
+            [
+              "By MAC address",
+              "eth.addr == 34:2e:b7:f9:47:1e"
+            ],
+            [
+              "By protocol",
+              "tcp · udp · icmp · dns · http"
+            ],
+            [
+              "Web traffic (port 80)",
+              "tcp.port == 80"
+            ],
+            [
+              "HTTP GET requests",
+              "http.request.method == \"GET\""
+            ],
+            [
+              "HTTP 404 errors",
+              "http.response.code == 404"
+            ],
+            [
+              "Connection attempts (SYN)",
+              "tcp.flags.syn == 1 && tcp.flags.ack == 0"
+            ],
+            [
+              "Forced resets",
+              "tcp.flags.reset == 1"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "body": "Try them yourself on a practice capture. This is a simulation, not a real Wireshark window."
+        },
+        {
+          "type": "widget",
+          "name": "filterPlayground",
+          "requiredInteraction": {
+            "type": "applyDistinct",
+            "count": 3
+          },
+          "data": {
+            "note": "Simulated practice capture for learning. Packets are illustrative; only the IP and MAC addresses shown in the lesson's sample packet are reused.",
+            "packets": [
+              {
+                "id": 1,
+                "src": "192.168.1.16",
+                "dst": "192.168.1.1",
+                "protocol": "DNS",
+                "info": "Standard query A example.com",
+                "protocols": [
+                  "eth",
+                  "ip",
+                  "udp",
+                  "dns"
                 ],
-                "limitations": [
-                  "Internet access is unavailable by default",
-                  "Isolation may be reduced by additional network adapters or routing configurations"
+                "ethSrc": "34:2e:b7:f9:47:1e",
+                "ethDst": "58:73:d1:fe:c3:29",
+                "ports": [
+                  54012,
+                  53
                 ],
-                "bestFor": "Cybersecurity labs, malware analysis in controlled environments, database testing, and private multi-VM experiments."
+                "syn": null,
+                "ack": null,
+                "reset": null,
+                "httpMethod": null,
+                "httpCode": null
+              },
+              {
+                "id": 2,
+                "src": "192.168.1.1",
+                "dst": "192.168.1.16",
+                "protocol": "DNS",
+                "info": "Standard query response A 146.75.22.172",
+                "protocols": [
+                  "eth",
+                  "ip",
+                  "udp",
+                  "dns"
+                ],
+                "ethSrc": "58:73:d1:fe:c3:29",
+                "ethDst": "34:2e:b7:f9:47:1e",
+                "ports": [
+                  53,
+                  54012
+                ],
+                "syn": null,
+                "ack": null,
+                "reset": null,
+                "httpMethod": null,
+                "httpCode": null
+              },
+              {
+                "id": 3,
+                "src": "192.168.1.16",
+                "dst": "146.75.22.172",
+                "protocol": "TCP",
+                "info": "51514 → 80 [SYN]",
+                "protocols": [
+                  "eth",
+                  "ip",
+                  "tcp"
+                ],
+                "ethSrc": "34:2e:b7:f9:47:1e",
+                "ethDst": "58:73:d1:fe:c3:29",
+                "ports": [
+                  51514,
+                  80
+                ],
+                "syn": 1,
+                "ack": 0,
+                "reset": 0,
+                "httpMethod": null,
+                "httpCode": null
+              },
+              {
+                "id": 4,
+                "src": "146.75.22.172",
+                "dst": "192.168.1.16",
+                "protocol": "TCP",
+                "info": "80 → 51514 [SYN, ACK]",
+                "protocols": [
+                  "eth",
+                  "ip",
+                  "tcp"
+                ],
+                "ethSrc": "58:73:d1:fe:c3:29",
+                "ethDst": "34:2e:b7:f9:47:1e",
+                "ports": [
+                  80,
+                  51514
+                ],
+                "syn": 1,
+                "ack": 1,
+                "reset": 0,
+                "httpMethod": null,
+                "httpCode": null
+              },
+              {
+                "id": 5,
+                "src": "192.168.1.16",
+                "dst": "146.75.22.172",
+                "protocol": "TCP",
+                "info": "51514 → 80 [ACK]",
+                "protocols": [
+                  "eth",
+                  "ip",
+                  "tcp"
+                ],
+                "ethSrc": "34:2e:b7:f9:47:1e",
+                "ethDst": "58:73:d1:fe:c3:29",
+                "ports": [
+                  51514,
+                  80
+                ],
+                "syn": 0,
+                "ack": 1,
+                "reset": 0,
+                "httpMethod": null,
+                "httpCode": null
+              },
+              {
+                "id": 6,
+                "src": "192.168.1.16",
+                "dst": "146.75.22.172",
+                "protocol": "HTTP",
+                "info": "GET /files/sample.bin HTTP/1.1",
+                "protocols": [
+                  "eth",
+                  "ip",
+                  "tcp",
+                  "http"
+                ],
+                "ethSrc": "34:2e:b7:f9:47:1e",
+                "ethDst": "58:73:d1:fe:c3:29",
+                "ports": [
+                  51514,
+                  80
+                ],
+                "syn": 0,
+                "ack": 1,
+                "reset": 0,
+                "httpMethod": "GET",
+                "httpCode": null
+              },
+              {
+                "id": 7,
+                "src": "146.75.22.172",
+                "dst": "192.168.1.16",
+                "protocol": "HTTP",
+                "info": "HTTP/1.1 200 OK",
+                "protocols": [
+                  "eth",
+                  "ip",
+                  "tcp",
+                  "http"
+                ],
+                "ethSrc": "58:73:d1:fe:c3:29",
+                "ethDst": "34:2e:b7:f9:47:1e",
+                "ports": [
+                  80,
+                  51514
+                ],
+                "syn": 0,
+                "ack": 1,
+                "reset": 0,
+                "httpMethod": null,
+                "httpCode": 200
+              },
+              {
+                "id": 8,
+                "src": "192.168.1.16",
+                "dst": "146.75.22.172",
+                "protocol": "HTTP",
+                "info": "GET /missing.html HTTP/1.1",
+                "protocols": [
+                  "eth",
+                  "ip",
+                  "tcp",
+                  "http"
+                ],
+                "ethSrc": "34:2e:b7:f9:47:1e",
+                "ethDst": "58:73:d1:fe:c3:29",
+                "ports": [
+                  51514,
+                  80
+                ],
+                "syn": 0,
+                "ack": 1,
+                "reset": 0,
+                "httpMethod": "GET",
+                "httpCode": null
+              },
+              {
+                "id": 9,
+                "src": "146.75.22.172",
+                "dst": "192.168.1.16",
+                "protocol": "HTTP",
+                "info": "HTTP/1.1 404 Not Found",
+                "protocols": [
+                  "eth",
+                  "ip",
+                  "tcp",
+                  "http"
+                ],
+                "ethSrc": "58:73:d1:fe:c3:29",
+                "ethDst": "34:2e:b7:f9:47:1e",
+                "ports": [
+                  80,
+                  51514
+                ],
+                "syn": 0,
+                "ack": 1,
+                "reset": 0,
+                "httpMethod": null,
+                "httpCode": 404
+              },
+              {
+                "id": 10,
+                "src": "192.168.1.16",
+                "dst": "8.8.8.8",
+                "protocol": "ICMP",
+                "info": "Echo (ping) request",
+                "protocols": [
+                  "eth",
+                  "ip",
+                  "icmp"
+                ],
+                "ethSrc": "34:2e:b7:f9:47:1e",
+                "ethDst": "58:73:d1:fe:c3:29",
+                "ports": [],
+                "syn": null,
+                "ack": null,
+                "reset": null,
+                "httpMethod": null,
+                "httpCode": null
+              },
+              {
+                "id": 11,
+                "src": "8.8.8.8",
+                "dst": "192.168.1.16",
+                "protocol": "ICMP",
+                "info": "Echo (ping) reply",
+                "protocols": [
+                  "eth",
+                  "ip",
+                  "icmp"
+                ],
+                "ethSrc": "58:73:d1:fe:c3:29",
+                "ethDst": "34:2e:b7:f9:47:1e",
+                "ports": [],
+                "syn": null,
+                "ack": null,
+                "reset": null,
+                "httpMethod": null,
+                "httpCode": null
+              },
+              {
+                "id": 12,
+                "src": "146.75.22.172",
+                "dst": "192.168.1.16",
+                "protocol": "TCP",
+                "info": "80 → 51514 [RST]",
+                "protocols": [
+                  "eth",
+                  "ip",
+                  "tcp"
+                ],
+                "ethSrc": "58:73:d1:fe:c3:29",
+                "ethDst": "34:2e:b7:f9:47:1e",
+                "ports": [
+                  80,
+                  51514
+                ],
+                "syn": 0,
+                "ack": 0,
+                "reset": 1,
+                "httpMethod": null,
+                "httpCode": null
+              },
+              {
+                "id": 13,
+                "src": "192.168.1.20",
+                "dst": "192.168.1.1",
+                "protocol": "DNS",
+                "info": "Standard query A example.org",
+                "protocols": [
+                  "eth",
+                  "ip",
+                  "udp",
+                  "dns"
+                ],
+                "ethSrc": "a4:5e:60:12:34:56",
+                "ethDst": "58:73:d1:fe:c3:29",
+                "ports": [
+                  49822,
+                  53
+                ],
+                "syn": null,
+                "ack": null,
+                "reset": null,
+                "httpMethod": null,
+                "httpCode": null
+              },
+              {
+                "id": 14,
+                "src": "192.168.1.1",
+                "dst": "192.168.1.20",
+                "protocol": "DNS",
+                "info": "Standard query response A example.org",
+                "protocols": [
+                  "eth",
+                  "ip",
+                  "udp",
+                  "dns"
+                ],
+                "ethSrc": "58:73:d1:fe:c3:29",
+                "ethDst": "a4:5e:60:12:34:56",
+                "ports": [
+                  53,
+                  49822
+                ],
+                "syn": null,
+                "ack": null,
+                "reset": null,
+                "httpMethod": null,
+                "httpCode": null
+              }
+            ],
+            "filters": [
+              {
+                "goal": "Traffic to/from one IP",
+                "filter": "ip.addr == 192.168.1.16",
+                "expectedIds": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              },
+              {
+                "goal": "Source IP only",
+                "filter": "ip.src == 192.168.1.16",
+                "expectedIds": [
+                  1,
+                  3,
+                  5,
+                  6,
+                  8,
+                  10
+                ]
+              },
+              {
+                "goal": "Destination IP only",
+                "filter": "ip.dst == 146.75.22.172",
+                "expectedIds": [
+                  3,
+                  5,
+                  6,
+                  8
+                ]
+              },
+              {
+                "goal": "By MAC address",
+                "filter": "eth.addr == 34:2e:b7:f9:47:1e",
+                "expectedIds": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              },
+              {
+                "goal": "By protocol (TCP)",
+                "filter": "tcp",
+                "expectedIds": [
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  12
+                ]
+              },
+              {
+                "goal": "By protocol (UDP)",
+                "filter": "udp",
+                "expectedIds": [
+                  1,
+                  2,
+                  13,
+                  14
+                ]
+              },
+              {
+                "goal": "By protocol (ICMP)",
+                "filter": "icmp",
+                "expectedIds": [
+                  10,
+                  11
+                ]
+              },
+              {
+                "goal": "By protocol (DNS)",
+                "filter": "dns",
+                "expectedIds": [
+                  1,
+                  2,
+                  13,
+                  14
+                ]
+              },
+              {
+                "goal": "By protocol (HTTP)",
+                "filter": "http",
+                "expectedIds": [
+                  6,
+                  7,
+                  8,
+                  9
+                ]
+              },
+              {
+                "goal": "Web traffic (port 80)",
+                "filter": "tcp.port == 80",
+                "expectedIds": [
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  12
+                ]
+              },
+              {
+                "goal": "HTTP GET requests",
+                "filter": "http.request.method == \"GET\"",
+                "expectedIds": [
+                  6,
+                  8
+                ]
+              },
+              {
+                "goal": "HTTP 404 errors",
+                "filter": "http.response.code == 404",
+                "expectedIds": [
+                  9
+                ]
+              },
+              {
+                "goal": "Connection attempts (SYN)",
+                "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+                "expectedIds": [
+                  3
+                ]
+              },
+              {
+                "goal": "Forced resets",
+                "filter": "tcp.flags.reset == 1",
+                "expectedIds": [
+                  12
+                ]
               }
             ]
           }
@@ -116,82 +1088,65 @@
       ]
     },
     {
-      "id": 4,
-      "title": "Network Overlays: VLAN, VXLAN, and GENEVE",
-      "blocks": [
-        { "type": "text", "body": "VLAN (Virtual Local Area Network) logically separates devices into different broadcast domains, even when they use the same physical switches. IEEE 802.1Q is the standard that adds VLAN tags to Ethernet frames." },
-        { "type": "callout", "body": "The 12-bit VLAN ID gives 4,096 values, but 0 and 4095 are reserved, so 4,094 are usable." },
-        { "type": "text", "body": "Encapsulation is the process of wrapping an original Ethernet frame or packet inside another packet for transmission across a network." },
-        { "type": "text", "body": "VXLAN (Virtual Extensible LAN) is a network virtualization technology that creates Layer 2 overlay networks over a Layer 3 IP network. It uses a 24-bit VXLAN Network Identifier (VNI), providing approximately 16.7 million possible network identifiers, and uses VXLAN Tunnel Endpoints (VTEPs)." },
-        { "type": "text", "body": "GENEVE (Generic Network Virtualization Encapsulation) is an overlay encapsulation protocol designed for flexibility and extensibility. It encapsulates the original frame inside an outer UDP/IP packet. Its header includes a 24-bit VNI and an optional options field that can carry additional network metadata, so compatible systems can support additional information without redesigning the entire encapsulation format." },
-        { "type": "table", "headers": ["VXLAN", "GENEVE"], "rows": [
-          ["Uses a 24-bit VNI", "Uses a 24-bit VNI"],
-          ["Supports scalable virtual networks", "Supports scalable overlay networking"],
-          ["Uses a defined encapsulation header", "Provides an extensible options field"],
-          ["Widely deployed in virtualized data centers", "Can carry additional metadata when supported by the implementation"]
-        ] }
-      ]
-    },
-    {
-      "id": 5,
-      "title": "Multi-Tenancy and Limitations",
-      "blocks": [
-        { "type": "text", "body": "Multi-tenancy allows multiple customers to share the same physical infrastructure while maintaining logically isolated environments. VXLAN and GENEVE support this by allowing many virtual networks to operate over a shared Layer 3 underlay. Each tenant's traffic must still be properly isolated through correct network configuration and security policies." },
-        { "type": "text", "body": "Limitations of VXLAN and GENEVE:" },
-        { "type": "list", "items": [
-          "Encapsulation overhead",
-          "Configuration complexity",
-          "Compatibility",
-          "Security",
-          "Control-plane scalability"
-        ] },
-        { "type": "text", "body": "Traditional VLANs provide effective network segmentation but have a limited identifier space of 4,094 usable VLAN IDs. VXLAN expands the available network identifiers through its 24-bit VNI, while GENEVE provides an extensible encapsulation format that supports optional metadata. Both help modern data centers support scalable, multi-tenant networking." }
-      ]
-    },
-    {
-      "id": 6,
-      "title": "Software-Defined Networking, OpenFlow, and OVS",
-      "blocks": [
-        { "type": "table", "headers": ["Traditional Networking", "SDN Architecture"], "rows": [
-          ["Control plane and data plane are tightly coupled inside each individual network device", "Decouples the control plane from the data/forwarding plane"]
-        ] },
-        { "type": "text", "body": "Core benefit: SDN shifts network intelligence from isolated hardware switches to a centralized software layer." },
-        { "type": "list", "items": [
-          "Control Plane (the brain): a centralized SDN controller that maintains a global view of the network and makes routing and policy decisions.",
-          "Data / Forwarding Plane (the muscle): physical or virtual switches that simply forward packets based on rules pushed down by the controller.",
-          "Traffic flow: centralized controllers dynamically update flow tables across the infrastructure.",
-          "Programmable forwarding: automating packet handling via software rules rather than static CLI configs.",
-          "OpenFlow: the standard southbound communication protocol between the SDN controller and the switches.",
-          "Open vSwitch (OVS): a production-quality, multilayer virtual switch designed to enable massive network automation through programmatic extension."
-        ] }
-      ]
-    },
-    {
-      "id": 7,
-      "title": "Micro-Segmentation and Zero Trust",
-      "blocks": [
-        { "type": "text", "body": "Traditional security follows a \"castle and moat\" model: a strong perimeter with trust inside. It protects north-south traffic, which enters and leaves the data center. East-west traffic between workloads is often unprotected, so one breached VM can move laterally to others." },
-        { "type": "text", "body": "Micro-segmentation splits the network into small, isolated zones, down to each individual workload. Every workload gets its own policy, which limits lateral movement and shrinks the blast radius of a breach. It puts Zero Trust into practice: never trust, always verify, allow only what is needed, and assume a breach has already happened." },
-        { "type": "text", "body": "A distributed firewall is enforced at each VM's vNIC inside the hypervisor, so traffic is inspected before it reaches the vSwitch. This works even between VMs on the same host and subnet. Rules use tags and groups instead of IP addresses, as in VMware NSX." },
-        { "type": "text", "body": "Example three-tier policy:" },
-        { "type": "table", "headers": ["Flow", "Action"], "rows": [
-          ["Web to App on port 8080", "Allow"],
-          ["App to DB on port 3306", "Allow"],
-          ["Web to DB", "Deny"],
-          ["Everything else (default)", "Deny"]
-        ] }
-      ]
-    },
-    {
       "id": 8,
-      "title": "Key Takeaways",
+      "title": "Review and Key Takeaways",
       "blocks": [
-        { "type": "list", "items": [
-          "Foundational Virtual Networking: vNICs and vSwitches move networking into software, while traffic modes (Bridged, NAT, Host-Only) control VM connectivity and isolation.",
-          "Scalable Network Overlays: VXLAN and GENEVE overcome the 4,094 usable VLAN limit using 24-bit VNIs (~16.7M networks), enabling scalable multi-tenant cloud environments over Layer 3 networks.",
-          "Centralized SDN Control: SDN decouples the control plane from the data plane, allowing centralized, programmable traffic management via protocols like OpenFlow and Open vSwitch.",
-          "Zero Trust and Micro-Segmentation: distributed firewalls at the vNIC level secure east-west traffic, prevent lateral movement, and shrink the blast radius of a breach."
-        ] }
+        {
+          "type": "text",
+          "body": "To easily read a packet, ask five questions:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Question",
+            "Look at"
+          ],
+          "rows": [
+            [
+              "1. Who SENT it?",
+              "Source MAC, Source IP, Source Port"
+            ],
+            [
+              "2. Who RECEIVES it?",
+              "Destination MAC, Destination IP, Destination Port"
+            ],
+            [
+              "3. What PROTOCOL is being used?",
+              "Ethernet → IP → TCP/UDP → Application protocol"
+            ],
+            [
+              "4. What is HAPPENING?",
+              "TCP flags, DNS query, HTTP GET, HTTP response, ICMP echo request"
+            ],
+            [
+              "5. What DATA is being transferred?",
+              "The payload of the packet"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "body": "Key takeaways:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Packet analysis is used for traffic inspection, troubleshooting, and security.",
+            "The Packet Details pane shows the layers: Frame → Ethernet → IP → TCP/UDP → Application.",
+            "To read a packet, ask: Who sent it? Who receives it? What protocol? What is happening? What data?",
+            "TCP flags and HTTP status codes tell you what a connection is doing.",
+            "Display filters narrow thousands of packets down to the ones that matter.",
+            "HTTP on port 80 is not encrypted, so sensitive data such as login credentials can be read in a capture. HTTPS (TLS) protects against this."
+          ]
+        },
+        {
+          "type": "callout",
+          "body": "Security note: HTTP on port 80 is not encrypted, so a capture can show sensitive data such as login credentials in plain text. HTTPS (TLS) protects against this. You will see it yourself in the lab."
+        },
+        {
+          "type": "callout",
+          "body": "Next: try the quiz, then follow the lab guide to capture your own traffic."
+        }
       ]
     }
   ]

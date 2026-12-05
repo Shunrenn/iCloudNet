@@ -1,7 +1,11 @@
+import lessonContent from '../content/lesson.json';
+import quizContent from '../content/quiz.json';
+import labContent from '../content/lab.json';
+
 export const PASS_SCORE = 6;
-export const TOTAL_LESSONS = 8;
-export const TOTAL_LAB_STEPS = 3;
-export const TOTAL_QUIZ_QUESTIONS = 10;
+export const TOTAL_LESSONS = lessonContent.sections.length;
+export const TOTAL_LAB_STEPS = labContent.steps.length;
+export const TOTAL_QUIZ_QUESTIONS = quizContent.questions.length;
 
 export interface EligibilityDetails {
   eligible: boolean;

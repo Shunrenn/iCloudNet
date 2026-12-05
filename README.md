@@ -1,13 +1,13 @@
-# iCloudNet — Virtual Networking Interactive Module
+# iCloudNet — Wireshark: Packet Analysis (INTE 401)
 
-iCloudNet is an offline-capable Progressive Web Application (PWA) designed for interactive learning of modern virtual networking concepts, hypervisor traffic modes, network overlay protocols (VXLAN, GENEVE), virtual switches, and Software-Defined Networking (SDN).
+iCloudNet is an offline-capable Progressive Web Application (PWA) for **Wireshark: Packet Analysis** (`INTE 401 — Information Assurance and Security 2`, PUP College of Computer and Information Sciences). Capture network traffic, identify common protocols, and apply basic display filters.
 
 ## Features
 
-- **Interactive Lesson**: 8 structured sections covering packet flow, encapsulation, and an interactive hypervisor traffic-mode topology simulation (Bridged, NAT, Host-Only, Internal, Overlay). Sections auto-complete with reading progress.
+- **Interactive Lesson**: 8 structured sections covering packet analysis basics, the Wireshark interface, the menu bar, the main toolbar and display filter bar, the Packet Details pane, TCP flags and HTTP status codes with an interactive sample packet layer explorer (`packetLayers`), display filters, and key takeaways.
 - **Quiz Challenge**: 10 targeted questions with instant multi-sensory feedback, full explanations, keyboard navigation shortcuts, progress persistence across sessions, and post-quiz question review.
-- **Lab Guide**: Sequential 3-step practical lab walkthrough (including VXLAN capture and packet inspection) with copyable commands, horizontally scrollable code blocks, and step prerequisites.
-- **Completion Certificate**: Generates a verifiable high-resolution certificate on HTML5 Canvas once all requirements (8/8 lessons, 3/3 lab steps, quiz score >= 6/10) are achieved.
+- **Lab Guide**: Sequential 5-module practical HTTP packet capture and analysis lab walkthrough with copyable commands, Rules & Ethics guidelines, and Your Activity assessment guide.
+- **Completion Certificate**: Generates a verifiable high-resolution certificate on HTML5 Canvas once all requirements (all lesson sections, all lab steps, quiz score >= 6/10) are achieved.
 - **Offline PWA**: Full service-worker precaching, self-hosted typography (Montserrat), and installable desktop/mobile experience.
 
 ## Getting Started
@@ -41,7 +41,7 @@ npm run preview
 
 All course progress and configuration are stored entirely client-side on the device:
 
-- `vn_progress`: Tracks completed lesson section IDs (`lessonDone`), last visited section (`lastSection`), completed lab step IDs (`labDone`), and high score (`quizBest`).
-- `vn_quiz_guide_seen`: Tracks whether the first-time quiz orientation modal has been dismissed.
-- `vn_quiz_state`: Tracks in-progress quiz attempts (`attempt`) and the most recently completed attempt results (`last`) for per-question review and score breakdown.
-- `vn_ui`: Stores local UI layout preferences.
+- `ws_progress`: Tracks completed lesson section IDs (`lessonDone`), last visited section (`lastSection`), completed lab step IDs (`labDone`), and high score (`quizBest`).
+- `ws_quiz_guide_seen`: Tracks whether the first-time quiz orientation modal has been dismissed.
+- `ws_quiz_state`: Tracks in-progress quiz attempts (`attempt`) and the most recently completed attempt results (`last`) for per-question review and score breakdown.
+- `ws_ui`: Stores local UI layout preferences.

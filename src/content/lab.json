@@ -1,80 +1,371 @@
 {
-  "title": "Software-Defined Networking (SDN) Technical Lab Guide",
+  "title": "HTTP Packet Capture and Analysis Using Wireshark",
+  "course": "INTE 401 - Information Assurance and Security 2",
+  "topic": "Laboratory Manual and Demo Walkthrough Guide",
   "objectives": [
-    "Create and configure a programmable virtual switch using Open vSwitch (OVS).",
-    "Establish a VXLAN tunnel interface with a Virtual Network Identifier (VNI) to demonstrate network overlay configuration.",
-    "Inspect VXLAN encapsulation: UDP port 4789 (the IANA-assigned standard destination port for VXLAN), outer IP headers, and inner Ethernet frames.",
-    "Apply OpenFlow rules to block specific east-west traffic between workloads (micro-segmentation).",
-    "Demonstrate how SDN enables flexible configuration, traffic management, and security policy enforcement through software."
+    "Capture live network traffic over an active network interface.",
+    "Isolate unencrypted HTTP web traffic using display filters.",
+    "Inspect and dissect packet headers across OSI Layers 3 (Network), 4 (Transport), and 7 (Application).",
+    "Reconstruct TCP streams to demonstrate the security implications of transmitting authentication credentials in plaintext."
   ],
+  "target": {
+    "name": "Altoro Mutual",
+    "url": "http://testfire.net/",
+    "loginUrl": "http://testfire.net/login.jsp",
+    "buttonLabel": "Open Altoro Mutual (testfire.net)",
+    "warning": "Opens an external practice website that uses unencrypted HTTP. It is a deliberately vulnerable demo site: use dummy credentials only (user / user).",
+    "testCredentials": {
+      "username": "user",
+      "password": "user"
+    }
+  },
   "prep": [
     {
       "id": 1,
-      "text": "Open vSwitch installed. Make sure ovs-vsctl and ovs-ofctl are available on your Linux VM or machine.",
-      "commands": [
-        "sudo apt update && sudo apt install openvswitch-switch -y"
-      ]
+      "text": "Wireshark is installed and you can see your network interfaces on its start screen."
     },
     {
       "id": 2,
-      "text": "Optional: generate a sample VXLAN .pcap so Wireshark has packets to show. Run this before recording.",
-      "commands": [
-        "# 1. Create a temporary bridge and VXLAN port pointing to localhost\nsudo ovs-vsctl add-br br-test\nsudo ovs-vsctl add-port br-test vxlan-test -- set interface vxlan-test type=vxlan options:remote_ip=127.0.0.1 options:key=100\nsudo ip link set br-test up\nsudo ip addr add 10.0.0.1/24 dev br-test",
-        "# 2. Capture 5 VXLAN packets on the loopback interface\nsudo tcpdump -i lo udp port 4789 -c 5 -w vxlan_demo.pcap &",
-        "# 3. Trigger traffic so OVS encapsulates and sends packets over VXLAN\nping -c 5 10.0.0.2",
-        "# 4. Clean up the test bridge\nsudo ovs-vsctl del-br br-test"
-      ],
-      "notes": [
-        "The ping will show 100% packet loss. This is expected: nothing answers at 10.0.0.2. We only need the encapsulated attempt captured on lo.",
-        "Once done, open vxlan_demo.pcap in Wireshark, apply the filter udp.port == 4789, and keep the window open before recording."
-      ]
+      "text": "A private (Incognito) browser window is ready, so local browser caching does not interfere."
+    },
+    {
+      "id": 3,
+      "text": "You have read the Rules & Ethics tab and will only capture traffic on an authorized target, using dummy credentials."
     }
   ],
   "steps": [
     {
       "id": 1,
-      "title": "Step 1: Create an Open vSwitch (OVS) Bridge",
-      "description": "Using ovs-vsctl add-br, create a virtual switch named br-sdn. Then attach a VXLAN tunnel port to it with a VNI key of 100. Running ovs-vsctl show confirms the programmable virtual switch and overlay port are active.",
-      "commands": [
-        "sudo ovs-vsctl add-br br-sdn",
-        "sudo ovs-vsctl add-port br-sdn vxlan0 -- set interface vxlan0 type=vxlan options:remote_ip=192.168.1.20 options:key=100",
-        "sudo ovs-vsctl show"
-      ],
-      "notes": [
-        "remote_ip=192.168.1.20 is an EXAMPLE peer only. Nothing is on the other end, and that is fine because this is a configuration demo."
+      "title": "Module 1: Interface Selection and Capture Initialization",
+      "description": "Pick the network interface that is carrying traffic and start a live capture.",
+      "substeps": [
+        {
+          "title": "Step 1.1: Identify the Active Network Interface",
+          "actions": [
+            "Launch Wireshark. On the welcome home screen under the Capture heading, locate the network interface list."
+          ],
+          "prompt": "Please look at the interface list. We select the interface showing active network activity so we capture live incoming and outgoing packets from our machine.",
+          "observation": [
+            "Identify the interface displaying an active, fluctuating sparkline graph (typically Wi-Fi or Ethernet). This sparkline indicates real-time packet activity on that network adapter."
+          ]
+        },
+        {
+          "title": "Step 1.2: Start Live Packet Capture",
+          "actions": [
+            "Double-click the active interface (or select it and click the Start Capture shark fin icon on the top-left toolbar)."
+          ],
+          "prompt": "Live capture is now initiated. Wireshark is recording all frames passing through our selected network card in promiscuous mode.",
+          "observation": [
+            "The Packet List Pane begins populating rapidly with raw network packets of various protocols (e.g., DNS, TCP, TLS, ARP)."
+          ]
+        }
       ]
     },
     {
       "id": 2,
-      "title": "Step 2: Inspect a VXLAN Header in a Packet Capture",
-      "description": "In Wireshark, open the captured .pcap file and filter with udp.port == 4789. In the packet details pane, expand the Virtual eXtensible Local Area Network layer. You will see the outer IP and UDP headers used by the physical underlay, followed by the VXLAN header carrying the Virtual Network Identifier, which encapsulates the inner Ethernet frame.",
-      "textOnly": true,
-      "layers": [
-        "Ethernet",
-        "Outer IP",
-        "UDP (port 4789)",
-        "VXLAN (VNI)",
-        "Inner Ethernet"
-      ],
-      "commands": [],
-      "notes": [
-        "Display filter: udp.port == 4789",
-        "Leave Wireshark open in the background before starting your screen recording."
+      "title": "Module 2: Traffic Generation and Capture Termination",
+      "description": "Generate a login request over plain HTTP, then stop the capture right away.",
+      "substeps": [
+        {
+          "title": "Step 2.1: Generate Insecure HTTP Traffic",
+          "actions": [
+            "Open a web browser (an Incognito / Private Window is recommended to prevent local browser caching).",
+            "Navigate to the plaintext login page (the URL below).",
+            "In the login form, input the test credentials: Username: user, Password: user.",
+            "Click the Login button. Wait for the page response (Login Failed notice)."
+          ],
+          "prompt": "We have performed two key HTTP actions on the target application: an HTTP GET request to load the login page, and an HTTP POST request to submit authentication credentials over unencrypted port 80.",
+          "commands": [
+            "http://testfire.net/login.jsp"
+          ],
+          "notes": [
+            "Tip: if your browser warns that the site is not secure or tries to switch to HTTPS, continue with the HTTP version. If the page loads over HTTPS, the traffic is encrypted and you will not be able to read it in the capture.",
+            "Use only the dummy credentials shown here. Never type real or reused credentials into an HTTP form."
+          ]
+        },
+        {
+          "title": "Step 2.2: Halt Packet Capture",
+          "actions": [
+            "Immediately return to the Wireshark window.",
+            "Click the red square Stop button located on the top toolbar (Shortcut: Ctrl + E)."
+          ],
+          "prompt": "We halt the capture immediately to prevent unrelated background traffic from burying our target session.",
+          "observation": [
+            "Packet scrolling stops, and the red button grays out."
+          ]
+        }
       ]
     },
     {
       "id": 3,
-      "title": "Step 3: Apply a Distributed Micro-Segmentation Rule",
-      "description": "Back in the terminal, apply a micro-segmentation firewall rule using OpenFlow (ovs-ofctl add-flow). This pushes a programmable rule directly to the switch that drops east-west IP traffic from workload 10.0.0.1 to 10.0.0.2. Dumping the flows before and after confirms the drop action is active at the virtual switch.",
-      "commands": [
-        "sudo ovs-ofctl dump-flows br-sdn",
-        "sudo ovs-ofctl add-flow br-sdn \"priority=100,ip,nw_src=10.0.0.1,nw_dst=10.0.0.2,actions=drop\"",
-        "sudo ovs-ofctl dump-flows br-sdn",
-        "# Cleanup when finished\nsudo ovs-vsctl del-br br-sdn"
-      ],
-      "notes": [
-        "This rule matches IP traffic only, so it does not block ARP."
+      "title": "Module 3: Traffic Filtering and Protocol Isolation",
+      "description": "Use a display filter to keep only the port 80 (HTTP) traffic.",
+      "substeps": [
+        {
+          "title": "Step 3.1: Apply the Display Filter",
+          "actions": [
+            "Click the display filter bar at the top of the window (Shortcut: Ctrl + /).",
+            "Enter the filter syntax shown below.",
+            "Press Enter or click the blue arrow icon on the right end of the filter bar."
+          ],
+          "prompt": "Notice the filter bar turns green to signify valid syntax. We use a display filter rather than a capture filter because a display filter preserves the entire capture file while hiding irrelevant packets.",
+          "commands": [
+            "tcp.port == 80"
+          ],
+          "observation": [
+            "The filter bar background turns green, confirming valid filter syntax. All background traffic (HTTPS, DNS, system updates) is temporarily hidden, displaying only traffic routed through port 80."
+          ],
+          "notes": [
+            "Tip: some other programs (for example Windows update services) can also use plain HTTP on port 80. If extra packets appear, narrow the list with the optional filter below."
+          ]
+        },
+        {
+          "title": "Optional: Narrow to the Target Site",
+          "actions": [
+            "Replace the filter with the one below to keep only requests that went to the target site."
+          ],
+          "prompt": "This keeps our analysis on the traffic strictly required for the assessment.",
+          "commands": [
+            "http.host == \"testfire.net\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Module 4: Packet Details and Protocol Inspection",
+      "description": "Open one request and read its Layer 7, Layer 3, and Layer 4 details.",
+      "substeps": [
+        {
+          "title": "Step 4.1: Inspect the HTTP GET Request (Layer 7)",
+          "actions": [
+            "In the filtered packet list, click the packet with the Info summary shown below.",
+            "Look at the Packet Details Pane in the middle/lower-left of the screen. Expand the section labeled Hypertext Transfer Protocol."
+          ],
+          "prompt": "Under Layer 7, the HTTP GET request exposes browser fingerprinting metadata and session identifiers in plaintext without any encryption wrapper.",
+          "lookFor": [
+            "GET /login.jsp HTTP/1.1"
+          ],
+          "observation": [
+            "Request Method: GET",
+            "Request URI: /login.jsp",
+            "Host: testfire.net",
+            "User-Agent: Discloses client operating system and browser build architecture.",
+            "Cookie / Session Header: Plaintext session identifier (JSESSIONID)."
+          ],
+          "notes": [
+            "Tip: a Cookie header appears only if the browser already holds a session cookie. In a fresh private window the very first GET may not have one; look for it on the later POST request, or for Set-Cookie in the server response."
+          ]
+        },
+        {
+          "title": "Step 4.2: Dissect Layer 3 (Network) and Layer 4 (Transport)",
+          "actions": [
+            "In the same packet, expand Internet Protocol Version 4.",
+            "Locate Source IP Address: shows the private client IP (e.g., 192.168.1.x).",
+            "Locate Destination IP Address: shows the public web server IP (65.61.137.117).",
+            "Expand Transmission Control Protocol.",
+            "Locate Source Port: shows a dynamic/ephemeral port assigned by the client OS.",
+            "Locate Destination Port: explicitly set to 80 (Standard HTTP)."
+          ],
+          "prompt": "At Layer 3, we verify our communication endpoints: our client IP and the remote server IP. At Layer 4, the connection uses an ephemeral source port and destination port 80, confirming an unencrypted transport channel.",
+          "notes": [
+            "Tip: a website's IP address can change over time. Use the Destination address you see in your own capture."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Module 5: Credential Interception via Stream Reconstruction",
+      "description": "Reassemble the login conversation and read the credentials in plain text.",
+      "substeps": [
+        {
+          "title": "Step 5.1: Locate the Insecure Login Submission (HTTP POST)",
+          "actions": [
+            "Scroll through the filtered list and locate the packet with the Info summary shown below."
+          ],
+          "prompt": "This is the packet that carries the submitted login form.",
+          "lookFor": [
+            "POST /doLogin HTTP/1.1"
+          ],
+          "observation": [
+            "The Content-Type header specifies application/x-www-form-urlencoded."
+          ]
+        },
+        {
+          "title": "Step 5.2: Follow the TCP Stream",
+          "actions": [
+            "Right-click the POST /doLogin packet.",
+            "Navigate to Follow > TCP Stream (or HTTP Stream).",
+            "Locate the bottom line of the client request payload (shown below)."
+          ],
+          "prompt": "Because HTTP port 80 lacks Transport Layer Security (TLS), Wireshark can completely reassemble the payload stream. As shown on screen, the username and password are exposed verbatim in plaintext: uid=user and passw=user.",
+          "lookFor": [
+            "uid=user&passw=user&btnSubmit=Login"
+          ],
+          "observation": [
+            "A new window opens showing the reassembled client-server communication stream.",
+            "Red text: client request sent to the server.",
+            "Blue text: server response returned to the client."
+          ]
+        }
       ]
     }
-  ]
+  ],
+  "conclusion": {
+    "title": "Summary of Findings",
+    "items": [
+      {
+        "label": "Vulnerability identified",
+        "text": "Cleartext transmission of sensitive data over standard HTTP (TCP Port 80)."
+      },
+      {
+        "label": "Risk impact",
+        "text": "Highly susceptible to passive eavesdropping, credential harvesting, and Man-in-the-Middle (MitM) attacks."
+      },
+      {
+        "label": "Remediation",
+        "text": "Enforce HTTPS via TLS/SSL certificates over TCP Port 443 with HTTP Strict Transport Security (HSTS) enabled to eliminate unencrypted fallback."
+      }
+    ]
+  },
+  "ethics": {
+    "dos": [
+      {
+        "title": "Obtain explicit, written authorization",
+        "text": "Only capture packets on hardware, networks, or environments that you personally own or have explicit, documented permission to audit from the network owner or IT administrator."
+      },
+      {
+        "title": "Confine analysis to isolated lab environments",
+        "text": "Conduct educational demonstrations, vulnerability testing, and assignments strictly within dedicated local virtual machines, sandbox environments, or authorized test applications (e.g., http://testfire.net/) using dummy data and mock credentials."
+      },
+      {
+        "title": "Apply targeted filters immediately",
+        "text": "Utilize capture and display filters (such as isolating specific host IPs or protocols like tcp.port == 80) to minimize passive data collection, ensuring you inspect only the traffic strictly required for the specific diagnostic or assessment objective."
+      },
+      {
+        "title": "Sanitize and encrypt capture files (.pcap / .pcapng)",
+        "text": "Redact or strip sensitive payloads, IP ranges, and proprietary session tokens before sharing capture logs with peers or submitting them for coursework. Delete raw session files as soon as the analysis is complete."
+      },
+      {
+        "title": "Comply with applicable privacy and cyber laws",
+        "text": "Align all network monitoring activities with institutional acceptable use policies and statutory cyber laws (such as the Data Privacy Act and Cybercrime Prevention Act)."
+      }
+    ],
+    "donts": [
+      {
+        "title": "Never sniff traffic on public or production networks",
+        "text": "Do not execute packet captures on unmanaged networks (such as public Wi-Fi hotspots, library routers, or corporate production LANs). Eavesdropping without authorization constitutes illegal interception."
+      },
+      {
+        "title": "Never intercept or harvest third-party credentials",
+        "text": "It is strictly unethical and illegal to inspect, intercept, extract, or reuse cookies, authentication tokens, or credentials belonging to other network users."
+      },
+      {
+        "title": "Never submit real credentials on insecure sites",
+        "text": "Even when setting up a live demonstration, never enter valid, personal, or reused credentials into an unencrypted HTTP input form; unencrypted data is broadcast in cleartext across the local segment."
+      },
+      {
+        "title": "Never publish raw capture files to public repositories",
+        "text": "Avoid uploading unscrubbed .pcap files to public GitHub repositories, open cloud drives, or public issue trackers, as they often contain network topology maps, internal IP schemes, and exposed session headers."
+      },
+      {
+        "title": "Never weaponize diagnostic intelligence",
+        "text": "Packet analysis tools like Wireshark are passive diagnostic instruments intended for defensive security, traffic troubleshooting, and engineering analysis. Never use captured network intelligence for staging Man-in-the-Middle (MitM) attacks, credential replay, or unauthorized reconnaissance."
+      }
+    ]
+  },
+  "activity": {
+    "title": "Hands-on Lab Activity: Network Packet Capture and Security Analysis",
+    "overview": "As part of this practical network security assessment, you are required to perform an independent packet capture and deep-packet inspection using Wireshark. The objective is to monitor and analyze unencrypted client-server communications (HTTP/TCP) in real time and document the operational security risks associated with transmitting data in cleartext across a network.",
+    "approvedTargets": [
+      {
+        "name": "Altoro Mutual (IBM/HCL AppScan Testbed)",
+        "urls": [
+          "http://testfire.net/"
+        ],
+        "bestFor": "Plaintext authentication handling, session cookie tracking, and standard financial application workflows."
+      },
+      {
+        "name": "Acunetix VulnWeb Series",
+        "urls": [
+          "http://testphp.vulnweb.com/",
+          "http://testasp.vulnweb.com/"
+        ],
+        "bestFor": "Standard HTTP GET/POST parameter submissions, directory navigation, and database search queries."
+      },
+      {
+        "name": "Zero Bank (Micro Focus / Fortify Testbed)",
+        "urls": [
+          "http://zero.webappsecurity.com/"
+        ],
+        "bestFor": "Multi-step online banking login sequences and support form submissions."
+      },
+      {
+        "name": "Locally Hosted Security Labs (Optional)",
+        "urls": [],
+        "bestFor": "Pre-configured local containers (e.g., OWASP Juice Shop, DVWA, or bWAPP) bound exclusively to localhost (127.0.0.1)."
+      }
+    ],
+    "prohibited": [
+      {
+        "title": "Production and commercial services",
+        "text": "Do not capture, intercept, or inspect traffic bound for commercial websites (e.g., social media platforms, e-commerce stores, real banking portals, or payment gateways)."
+      },
+      {
+        "title": "Academic and university systems",
+        "text": "Do not target university websites, student information portals (SIS), learning management systems (LMS), or campus authentication gateways."
+      },
+      {
+        "title": "Government networks and infrastructure",
+        "text": "Any probing or interception involving government domains (.gov or national equivalents) is strictly forbidden."
+      },
+      {
+        "title": "Unauthorized third-party networks",
+        "text": "Do not sniff network interfaces on public Wi-Fi networks, shared residential environments, or unauthorized client devices."
+      },
+      {
+        "title": "Active attacks and automated scanning",
+        "text": "This activity is strictly limited to passive packet capture and inspection. You must not launch active exploits, automated vulnerability scanners, brute-force utilities (e.g., Hydra), denial-of-service tests, or penetration testing scripts (e.g., SQLMap, Metasploit)."
+      }
+    ],
+    "complianceNotice": "Unauthorized traffic interception, wiretapping, or computer system tampering constitutes a violation of national cybersecurity laws (e.g., Republic Act 10175 / Cybercrime Prevention Act) and institutional codes of conduct. Confine your work entirely to the authorized simulated sandboxes.",
+    "reportIntro": "Any document format or visual style is acceptable, provided the report includes these three mandatory sections:",
+    "reportComponents": [
+      {
+        "title": "1. Assessment Summary",
+        "intro": "Must specify baseline operational parameters:",
+        "items": [
+          "Assessment date and timestamp",
+          "Analyst name",
+          "Packet analyzer and version (e.g., Wireshark 4.x)",
+          "Target application name and target URL",
+          "Primary display filters applied (e.g., tcp.port == 80 or http.request.method == \"POST\")"
+        ]
+      },
+      {
+        "title": "2. Methodology",
+        "intro": "A step-by-step audit trail detailing your execution:",
+        "items": [
+          "Network interface selected for capture (e.g., Wi-Fi, Ethernet, loopback).",
+          "Specific user actions triggered on the target site (e.g., initial page load, simulated login submission, search query).",
+          "Capture handling procedures, including how you isolated specific TCP conversations and reassembled streams."
+        ]
+      },
+      {
+        "title": "3. Packet Analysis and Findings",
+        "intro": "",
+        "items": [
+          "HTTP transaction breakdown: dissection of captured GET and POST transactions, documenting key request/response headers (Host, User-Agent, Cookies/Tokens) and extracted cleartext payload bodies.",
+          "TCP/IP protocol inspection: identification of Layer 3 parameters (source and destination IP addresses, NAT usage) and Layer 4 parameters (ephemeral source port, destination port 80).",
+          "Empirical evidence: annotated Wireshark screenshots showing the Packet List, Packet Details pane, and the reconstructed TCP Stream view.",
+          "Analyst security declaration: a concise risk assessment summarizing the architectural failure (lack of TLS/SSL) and its implications (e.g., susceptibility to passive eavesdropping, credential harvesting, or session hijacking)."
+        ]
+      }
+    ],
+    "deliverables": [
+      "Technical Analysis Report: compiled document in PDF format.",
+      "Packet Capture File (.pcap / .pcapng): exported capture file containing only the relevant filtered traffic for verification."
+    ]
+  }
 }
